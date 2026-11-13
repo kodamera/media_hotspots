@@ -1,0 +1,8 @@
+name: 'Media Hotspots'
+type: module
+description: 'Reusable images with interactive hotspots, as a media type.'
+core_version_requirement: ^10.3 || ^11
+package: Media
+dependencies:
+  - drupal:media
+  - drupal:image

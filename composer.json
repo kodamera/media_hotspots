@@ -1,0 +1,10 @@
+{
+    "name": "drupal/media_hotspots",
+    "type": "drupal-module",
+    "description": "Reusable images with interactive hotspots, as a media type.",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://www.drupal.org/project/media_hotspots",
+    "require": {
+        "drupal/core": "^10.3 || ^11"
+    }
+}

@@ -1,0 +1,6 @@
+/vendor/
+/web/
+/composer.lock
+/composer.json.bak
+/.ddev/config.local.yaml
+node_modules/
