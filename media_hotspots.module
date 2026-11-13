@@ -1,0 +1,24 @@
+<?php
+
+/**
+ * @file
+ * Reusable images with interactive hotspots.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_theme().
+ */
+function media_hotspots_theme(): array {
+  return [
+    'media_hotspots' => [
+      'variables' => [
+        'image' => NULL,
+        'pins' => [],
+        'interactive' => TRUE,
+        'attributes' => [],
+      ],
+    ],
+  ];
+}

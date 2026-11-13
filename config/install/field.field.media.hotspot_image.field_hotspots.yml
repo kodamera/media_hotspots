@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.media.field_hotspots
+    - media.type.hotspot_image
+  module:
+    - media_hotspots
+id: media.hotspot_image.field_hotspots
+field_name: field_hotspots
+entity_type: media
+bundle: hotspot_image
+label: Hotspots
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: media_hotspot

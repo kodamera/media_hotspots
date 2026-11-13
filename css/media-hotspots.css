@@ -1,0 +1,119 @@
+/**
+ * @file
+ * Neutral styles for images with hotspots.
+ *
+ * Themes adjust the look through the custom properties below, without having
+ * to override selectors.
+ */
+
+.media-hotspots {
+  --media-hotspots-pin-size: 2rem;
+  --media-hotspots-pin-bg: #1d4ed8;
+  --media-hotspots-pin-color: #fff;
+  --media-hotspots-pin-border: #fff;
+  --media-hotspots-focus: #1d4ed8;
+  --media-hotspots-panel-width: 20rem;
+  --media-hotspots-panel-bg: #fff;
+  --media-hotspots-panel-color: #1f2937;
+  --media-hotspots-panel-radius: 0.5rem;
+
+  container-type: inline-size;
+}
+
+.media-hotspots__stage {
+  position: relative;
+}
+
+.media-hotspots__stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.media-hotspots__pin {
+  position: absolute;
+  top: var(--media-hotspots-y);
+  left: var(--media-hotspots-x);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--media-hotspots-pin-size);
+  height: var(--media-hotspots-pin-size);
+  margin: 0;
+  padding: 0;
+  translate: -50% -50%;
+  color: var(--media-hotspots-pin-color);
+  border: 2px solid var(--media-hotspots-pin-border);
+  border-radius: 50%;
+  background: var(--media-hotspots-pin-bg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  font: inherit;
+  font-size: calc(var(--media-hotspots-pin-size) * 0.45);
+  font-weight: 700;
+  line-height: 1;
+}
+
+button.media-hotspots__pin {
+  cursor: pointer;
+}
+
+button.media-hotspots__pin:focus-visible {
+  outline: 3px solid var(--media-hotspots-focus);
+  outline-offset: 2px;
+}
+
+/* Smaller pins when the image itself is small, wherever it is placed. */
+@container (max-width: 30rem) {
+  .media-hotspots__pin {
+    --media-hotspots-pin-size: 1.5rem;
+  }
+}
+
+.media-hotspots__panel {
+  box-sizing: border-box;
+  width: min(var(--media-hotspots-panel-width), calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1rem 2.5rem 1rem 1rem;
+  overflow: auto;
+  color: var(--media-hotspots-panel-color);
+  border: 0;
+  border-radius: var(--media-hotspots-panel-radius);
+  background: var(--media-hotspots-panel-bg);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+/* Set by the script: place the panel next to its pin. */
+.media-hotspots__panel.is-positioned {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.media-hotspots__close {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.media-hotspots__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.media-hotspots__body > :last-child {
+  margin-bottom: 0;
+}
+
+.media-hotspots__link {
+  display: inline-block;
+  margin-top: 0.75rem;
+}

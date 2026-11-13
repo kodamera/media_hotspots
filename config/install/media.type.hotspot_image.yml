@@ -1,0 +1,14 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - media_hotspots
+id: hotspot_image
+label: 'Hotspot image'
+description: 'An image with interactive hotspots, such as a map, a floor plan or an annotated photo.'
+source: hotspot_image
+queue_thumbnail_downloads: false
+new_revision: true
+source_configuration:
+  source_field: field_media_hotspot_image
+field_map: {  }

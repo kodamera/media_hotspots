@@ -1,0 +1,32 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.media.hotspot_image.field_hotspots
+    - field.field.media.hotspot_image.field_media_hotspot_image
+    - media.type.hotspot_image
+  module:
+    - media_hotspots
+id: media.hotspot_image.default
+targetEntityType: media
+bundle: hotspot_image
+mode: default
+content:
+  field_media_hotspot_image:
+    type: media_hotspots
+    label: visually_hidden
+    settings:
+      image_style: ''
+      image_link: ''
+      image_loading:
+        attribute: lazy
+      interactive: true
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden:
+  created: true
+  field_hotspots: true
+  name: true
+  thumbnail: true
+  uid: true

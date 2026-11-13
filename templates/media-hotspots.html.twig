@@ -1,0 +1,52 @@
+{#
+/**
+ * @file
+ * An image with hotspots.
+ *
+ * Available variables:
+ * - image: The rendered image.
+ * - pins: The hotspots, each with:
+ *   - id: Unique HTML id of the pin's panel.
+ *   - number: The pin's position in the list, starting at 1.
+ *   - x, y: Position in percent of the image's width and height.
+ *   - title: Plain text title, also the pin's accessible name.
+ *   - body: Rendered text, or empty.
+ *   - link: Rendered "Read more" link, or empty.
+ * - interactive: Whether pins open a panel. When false, pins are only drawn.
+ * - attributes: HTML attributes for the wrapper.
+ *
+ * Panels use the native popover attribute, so they open, close on Escape and
+ * close when clicking outside without JavaScript. The script only places an
+ * open panel next to its pin.
+ */
+#}
+<div{{ attributes.addClass('media-hotspots', interactive ? 'media-hotspots--interactive' : 'media-hotspots--static') }}>
+  <div class="media-hotspots__stage">
+    {{ image }}
+    {% for pin in pins %}
+      {% if interactive %}
+        <button type="button" class="media-hotspots__pin" style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" popovertarget="{{ pin.id }}">
+          <span aria-hidden="true">{{ pin.number }}</span>
+          <span class="visually-hidden">{{ pin.title }}</span>
+        </button>
+      {% else %}
+        <span class="media-hotspots__pin" style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" aria-hidden="true">{{ pin.number }}</span>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if interactive %}
+    {% for pin in pins %}
+      <div id="{{ pin.id }}" class="media-hotspots__panel" popover aria-labelledby="{{ pin.id }}-title">
+        <button type="button" class="media-hotspots__close" popovertarget="{{ pin.id }}" popovertargetaction="hide">
+          <span aria-hidden="true">&times;</span>
+          <span class="visually-hidden">{{ 'Close'|t }}</span>
+        </button>
+        <h3 id="{{ pin.id }}-title" class="media-hotspots__title">{{ pin.title }}</h3>
+        {% if pin.body %}
+          <div class="media-hotspots__body">{{ pin.body }}</div>
+        {% endif %}
+        {{ pin.link }}
+      </div>
+    {% endfor %}
+  {% endif %}
+</div>

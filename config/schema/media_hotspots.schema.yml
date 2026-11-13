@@ -1,0 +1,54 @@
+field.storage_settings.media_hotspot:
+  type: mapping
+  label: 'Hotspot storage settings'
+  mapping: {  }
+
+field.field_settings.media_hotspot:
+  type: mapping
+  label: 'Hotspot field settings'
+  mapping: {  }
+
+field.value.media_hotspot:
+  type: mapping
+  label: 'Default value'
+  mapping:
+    x:
+      type: float
+      label: 'Horizontal position (%)'
+    y:
+      type: float
+      label: 'Vertical position (%)'
+    title:
+      type: label
+      label: 'Title'
+    body:
+      type: text
+      label: 'Text'
+    format:
+      type: string
+      label: 'Text format'
+    url:
+      type: string
+      label: 'Link'
+
+field.widget.settings.media_hotspot_default:
+  type: mapping
+  label: 'Hotspot fields widget settings'
+  mapping: {  }
+
+field.formatter.settings.media_hotspot_list:
+  type: mapping
+  label: 'List of hotspots format settings'
+  mapping: {  }
+
+field.formatter.settings.media_hotspots:
+  type: field.formatter.settings.image
+  label: 'Image with hotspots format settings'
+  mapping:
+    interactive:
+      type: boolean
+      label: 'Interactive pins'
+
+media.source.hotspot_image:
+  type: media.source.field_aware
+  label: '"Hotspot image" media source configuration'

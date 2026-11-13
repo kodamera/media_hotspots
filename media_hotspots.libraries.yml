@@ -1,0 +1,9 @@
+media_hotspots:
+  css:
+    component:
+      css/media-hotspots.css: {}
+  js:
+    js/media-hotspots.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

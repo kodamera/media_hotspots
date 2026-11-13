@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\media_hotspots\Plugin\Field\FieldWidget;
+
+use Drupal\Core\Field\Attribute\FieldWidget;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Field\WidgetBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+
+/**
+ * Plain form widget for hotspots: position, title, text and link per pin.
+ *
+ * This is the fallback editor. The visual drag-and-drop editor builds on the
+ * same values.
+ */
+#[FieldWidget(
+  id: "media_hotspot_default",
+  label: new TranslatableMarkup("Hotspot fields"),
+  field_types: ["media_hotspot"],
+)]
+class MediaHotspotDefaultWidget extends WidgetBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state): array {
+    /** @var \Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem $item */
+    $item = $items[$delta];
+
+    $element += [
+      '#type' => 'details',
+      '#open' => $item->isEmpty(),
+      '#title' => $item->title ?: $this->t('New hotspot'),
+    ];
+
+    $element['title'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Title'),
+      '#description' => $this->t('Required. Screen readers announce the pin by this title.'),
+      '#default_value' => $item->title,
+      '#maxlength' => 255,
+    ];
+    $element['position'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['container-inline']],
+    ];
+    foreach (['x' => $this->t('From left (%)'), 'y' => $this->t('From top (%)')] as $axis => $label) {
+      $element['position'][$axis] = [
+        '#type' => 'number',
+        '#title' => $label,
+        '#default_value' => $item->{$axis} ?? 50,
+        '#min' => 0,
+        '#max' => 100,
+        '#step' => 0.01,
+        '#size' => 6,
+      ];
+    }
+    $element['body'] = [
+      '#type' => 'text_format',
+      '#title' => $this->t('Text'),
+      '#default_value' => $item->body,
+      '#format' => $item->format,
+      '#rows' => 4,
+    ];
+    $element['url'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Link'),
+      '#description' => $this->t('Optional. An internal path like /node/1, or a full URL starting with https://.'),
+      '#default_value' => $item->url,
+      '#maxlength' => 2048,
+    ];
+
+    return $element;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function massageFormValues(array $values, array $form, FormStateInterface $form_state): array {
+    foreach ($values as &$value) {
+      $title = trim((string) ($value['title'] ?? ''));
+      $body = $value['body'] ?? [];
+      $value = [
+        'title' => $title,
+        'x' => $title === '' ? NULL : (float) ($value['position']['x'] ?? 0),
+        'y' => $title === '' ? NULL : (float) ($value['position']['y'] ?? 0),
+        'body' => $body['value'] ?? '',
+        'format' => $body['format'] ?? NULL,
+        'url' => trim((string) ($value['url'] ?? '')),
+        '_weight' => $value['_weight'] ?? 0,
+      ];
+    }
+    return $values;
+  }
+
+}

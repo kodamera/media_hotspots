@@ -6,3 +6,4 @@ package: Media
 dependencies:
   - drupal:media
   - drupal:image
+  - drupal:filter
