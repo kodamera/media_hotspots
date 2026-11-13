@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+id: hotspot_image
+label: 'Hotspot image'
+icon_uuid: null
+icon_default: null
+description: 'An image with interactive hotspots.'
+save_empty: false
+behavior_plugins: {  }

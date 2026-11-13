@@ -8,6 +8,7 @@
         "drupal/core": "^10.3 || ^11"
     },
     "require-dev": {
-        "drush/drush": "^13"
+        "drush/drush": "^13",
+        "drupal/paragraphs": "^1.18"
     }
 }

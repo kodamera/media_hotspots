@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.hotspot_image.field_hotspot_image
+    - paragraphs.paragraphs_type.hotspot_image
+  module:
+    - media_library
+id: paragraph.hotspot_image.default
+targetEntityType: paragraph
+bundle: hotspot_image
+mode: default
+content:
+  field_hotspot_image:
+    type: media_library_widget
+    weight: 0
+    region: content
+    settings:
+      media_types: {  }
+    third_party_settings: {  }
+hidden: {  }

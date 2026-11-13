@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: hotspot_image
+label: 'Hotspot image'
+revision: true
+description: 'An image with interactive hotspots.'

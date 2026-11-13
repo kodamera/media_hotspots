@@ -7,3 +7,9 @@ media_hotspots:
   dependencies:
     - core/drupal
     - core/once
+
+# Styles only, for static previews such as CKEditor 5.
+media_hotspots.preview:
+  css:
+    component:
+      css/media-hotspots.css: {}

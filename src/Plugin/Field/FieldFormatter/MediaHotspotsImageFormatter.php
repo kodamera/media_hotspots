@@ -10,11 +10,13 @@ use Drupal\Core\Field\Attribute\FieldFormatter;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\image\Plugin\Field\FieldFormatter\ImageFormatter;
 use Drupal\media\MediaInterface;
 use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Renders a hotspot image: the image with its pins on top.
@@ -29,6 +31,20 @@ use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
   field_types: ["image"],
 )]
 class MediaHotspotsImageFormatter extends ImageFormatter {
+
+  /**
+   * The current route match.
+   */
+  protected RouteMatchInterface $routeMatch;
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
+    $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
+    $instance->routeMatch = $container->get('current_route_match');
+    return $instance;
+  }
 
   /**
    * {@inheritdoc}
@@ -90,7 +106,10 @@ class MediaHotspotsImageFormatter extends ImageFormatter {
       return $images;
     }
 
-    $interactive = (bool) $this->getSetting('interactive');
+    // CKEditor 5 previews embedded media through this route. Pins must not
+    // open panels inside the editor, so the preview is always static.
+    $interactive = $this->getSetting('interactive')
+      && $this->routeMatch->getRouteName() !== 'media.filter.preview';
     $pins = [];
     foreach ($this->getHotspots($media) as $delta => $hotspot) {
       $id = Html::getUniqueId('media-hotspot-' . $media->id() . '-' . $delta);
@@ -128,7 +147,11 @@ class MediaHotspotsImageFormatter extends ImageFormatter {
         '#image' => $images[0],
         '#pins' => $pins,
         '#interactive' => $interactive,
-        '#attached' => ['library' => ['media_hotspots/media_hotspots']],
+        // The output differs on the editor preview route, see above.
+        '#cache' => ['contexts' => ['route.name']],
+        '#attached' => [
+          'library' => [$interactive ? 'media_hotspots/media_hotspots' : 'media_hotspots/media_hotspots.preview'],
+        ],
       ],
     ];
   }

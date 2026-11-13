@@ -1,0 +1,12 @@
+# Loads the hotspot styles in CKEditor 5 when media embedding is enabled, so
+# an embedded hotspot image previews with its pins. Adds no editor features.
+media_hotspots_preview:
+  ckeditor5:
+    plugins: []
+  drupal:
+    label: Hotspot image preview
+    library: media_hotspots/media_hotspots.preview
+    elements: false
+    conditions:
+      plugins:
+        - media_media

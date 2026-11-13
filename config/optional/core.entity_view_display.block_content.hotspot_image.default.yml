@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.block_content.hotspot_image.field_hotspot_image
+    - block_content.type.hotspot_image
+id: block_content.hotspot_image.default
+targetEntityType: block_content
+bundle: hotspot_image
+mode: default
+content:
+  field_hotspot_image:
+    type: entity_reference_entity_view
+    label: hidden
+    settings:
+      view_mode: default
+      link: false
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden: {  }
