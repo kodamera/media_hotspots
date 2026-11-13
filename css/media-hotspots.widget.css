@@ -1,0 +1,23 @@
+/**
+ * @file
+ * A selected hotspot image in a media library widget: full width, with pins.
+ */
+
+.media-library-selection .media-hotspots-selection {
+  width: 100%;
+  max-width: 48rem;
+}
+
+.media-hotspots-selection .media-hotspots {
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.media-hotspots-selection__label {
+  margin-block: 0.5rem 0.25rem;
+  font-weight: 600;
+}
+
+.media-hotspots-selection__edit {
+  display: inline-block;
+}

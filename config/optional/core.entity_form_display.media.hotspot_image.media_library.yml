@@ -1,0 +1,38 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_form_mode.media.media_library
+    - field.field.media.hotspot_image.field_hotspots
+    - field.field.media.hotspot_image.field_media_hotspot_image
+    - image.style.thumbnail
+    - media.type.hotspot_image
+  module:
+    - image
+id: media.hotspot_image.media_library
+targetEntityType: media
+bundle: hotspot_image
+mode: media_library
+content:
+  name:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_media_hotspot_image:
+    type: image_image
+    weight: 1
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
+    third_party_settings: {  }
+hidden:
+  created: true
+  field_hotspots: true
+  path: true
+  status: true
+  uid: true

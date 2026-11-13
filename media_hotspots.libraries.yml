@@ -13,3 +13,10 @@ media_hotspots.preview:
   css:
     component:
       css/media-hotspots.css: {}
+
+# A selected hotspot image in a media library widget.
+widget:
+  css:
+    component:
+      css/media-hotspots.css: {}
+      css/media-hotspots.widget.css: {}

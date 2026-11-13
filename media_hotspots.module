@@ -7,6 +7,11 @@
 
 declare(strict_types=1);
 
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Render\Element;
+use Drupal\media\MediaInterface;
+use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
+
 /**
  * Implements hook_theme().
  */
@@ -21,4 +26,55 @@ function media_hotspots_theme(): array {
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_field_widget_single_element_WIDGET_TYPE_form_alter().
+ *
+ * A thumbnail says little about a hotspot image. When one is selected in a
+ * media library widget, on any entity, show it full width with its pins and
+ * link to editing the pins in a new tab, so the form being edited is kept.
+ */
+function media_hotspots_field_widget_single_element_media_library_widget_form_alter(array &$element, FormStateInterface $form_state, array $context): void {
+  $media_storage = \Drupal::entityTypeManager()->getStorage('media');
+  $has_hotspot_image = FALSE;
+
+  foreach (Element::children($element['selection'] ?? []) as $delta) {
+    $media_id = $element['selection'][$delta]['target_id']['#value'] ?? NULL;
+    $media = $media_id ? $media_storage->load($media_id) : NULL;
+    if (!$media instanceof MediaInterface || !$media->getSource() instanceof HotspotImage || !$media->access('view')) {
+      continue;
+    }
+    $has_hotspot_image = TRUE;
+
+    $source_field = $media->getSource()->getSourceFieldDefinition($media->bundle->entity)->getName();
+    $element['selection'][$delta]['#attributes']['class'][] = 'media-hotspots-selection';
+    $element['selection'][$delta]['rendered_entity'] = $media->get($source_field)->view([
+      'type' => 'media_hotspots',
+      'label' => 'hidden',
+      'settings' => ['image_style' => '', 'interactive' => FALSE],
+    ]);
+    $element['selection'][$delta]['label'] = [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['media-hotspots-selection__label']],
+      '#weight' => 9,
+      'text' => ['#plain_text' => $media->label()],
+    ];
+    if ($media->access('update')) {
+      $element['selection'][$delta]['edit_link'] = [
+        '#type' => 'link',
+        '#title' => t('Edit hotspots (opens in a new tab)'),
+        '#url' => $media->toUrl('edit-form'),
+        '#attributes' => [
+          'target' => '_blank',
+          'class' => ['media-hotspots-selection__edit'],
+        ],
+        '#weight' => 10,
+      ];
+    }
+  }
+
+  if ($has_hotspot_image) {
+    $element['#attached']['library'][] = 'media_hotspots/widget';
+  }
 }

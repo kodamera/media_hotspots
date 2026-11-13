@@ -7,7 +7,8 @@
  */
 
 .media-hotspots {
-  --media-hotspots-pin-size: 2rem;
+  /* Scales with the image, so pins fit small previews too. */
+  --media-hotspots-pin-size: clamp(1.25rem, 5%, 2rem);
   --media-hotspots-pin-bg: #1d4ed8;
   --media-hotspots-pin-color: #fff;
   --media-hotspots-pin-border: #fff;
@@ -16,8 +17,6 @@
   --media-hotspots-panel-bg: #fff;
   --media-hotspots-panel-color: #1f2937;
   --media-hotspots-panel-radius: 0.5rem;
-
-  container-type: inline-size;
 }
 
 .media-hotspots__stage {
@@ -38,7 +37,8 @@
   place-items: center;
   box-sizing: border-box;
   width: var(--media-hotspots-pin-size);
-  height: var(--media-hotspots-pin-size);
+  height: auto;
+  aspect-ratio: 1;
   margin: 0;
   padding: 0;
   translate: -50% -50%;
@@ -48,7 +48,7 @@
   background: var(--media-hotspots-pin-bg);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
   font: inherit;
-  font-size: calc(var(--media-hotspots-pin-size) * 0.45);
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -60,13 +60,6 @@ button.media-hotspots__pin {
 button.media-hotspots__pin:focus-visible {
   outline: 3px solid var(--media-hotspots-focus);
   outline-offset: 2px;
-}
-
-/* Smaller pins when the image itself is small, wherever it is placed. */
-@container (max-width: 30rem) {
-  .media-hotspots__pin {
-    --media-hotspots-pin-size: 1.5rem;
-  }
 }
 
 .media-hotspots__panel {
