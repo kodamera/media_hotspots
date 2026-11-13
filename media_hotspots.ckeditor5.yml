@@ -5,7 +5,7 @@ media_hotspots_preview:
     plugins: []
   drupal:
     label: Hotspot image preview
-    library: media_hotspots/media_hotspots.preview
+    library: media_hotspots/ckeditor
     elements: false
     conditions:
       plugins:

@@ -20,3 +20,10 @@ widget:
     component:
       css/media-hotspots.css: {}
       css/media-hotspots.widget.css: {}
+
+# Loaded in CKEditor 5 when media embedding is enabled.
+ckeditor:
+  css:
+    component:
+      css/media-hotspots.css: {}
+      css/media-hotspots.ckeditor.css: {}

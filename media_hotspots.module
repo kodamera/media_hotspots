@@ -36,10 +36,13 @@ function media_hotspots_theme(): array {
  * link to editing the pins in a new tab, so the form being edited is kept.
  */
 function media_hotspots_field_widget_single_element_media_library_widget_form_alter(array &$element, FormStateInterface $form_state, array $context): void {
+  if (empty($element['selection'])) {
+    return;
+  }
   $media_storage = \Drupal::entityTypeManager()->getStorage('media');
   $has_hotspot_image = FALSE;
 
-  foreach (Element::children($element['selection'] ?? []) as $delta) {
+  foreach (Element::children($element['selection']) as $delta) {
     $media_id = $element['selection'][$delta]['target_id']['#value'] ?? NULL;
     $media = $media_id ? $media_storage->load($media_id) : NULL;
     if (!$media instanceof MediaInterface || !$media->getSource() instanceof HotspotImage || !$media->access('view')) {

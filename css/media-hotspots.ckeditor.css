@@ -1,0 +1,14 @@
+/**
+ * @file
+ * Hotspot images in CKEditor 5.
+ *
+ * CKEditor shrinks and centres embedded media. A hotspot image without an
+ * alignment fills the text column instead, lined up with the text, as it does
+ * on the page.
+ */
+
+.ck-content .drupal-media:not([class*="drupal-media-style-align"]):has(.media-hotspots) {
+  display: block;
+  width: 100%;
+  margin-inline: 0;
+}

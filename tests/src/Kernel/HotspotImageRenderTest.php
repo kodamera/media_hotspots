@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Drupal\Tests\media_hotspots\Kernel;
 
 use Drupal\Core\File\FileExists;
+use Drupal\Core\Form\FormState;
 use Drupal\file\Entity\File;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
 use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -19,6 +21,8 @@ use PHPUnit\Framework\Attributes\Group;
  */
 #[Group('media_hotspots')]
 class HotspotImageRenderTest extends KernelTestBase {
+
+  use UserCreationTrait;
 
   /**
    * {@inheritdoc}
@@ -105,6 +109,38 @@ class HotspotImageRenderTest extends KernelTestBase {
     $paths = array_map(fn($violation) => $violation->getPropertyPath(), iterator_to_array($violations));
     $this->assertContains('field_hotspots.0.x', $paths);
     $this->assertContains('field_hotspots.0.title', $paths);
+  }
+
+  /**
+   * A selected hotspot image in a media library widget shows its pins.
+   */
+  public function testMediaLibraryWidgetPreview(): void {
+    $this->setUpCurrentUser([], ['view media', 'update any media']);
+    $media = $this->createHotspotImage([
+      ['x' => 25, 'y' => 40, 'title' => 'Main entrance'],
+    ]);
+
+    // A widget with nothing selected is left alone.
+    $empty = ['#type' => 'container'];
+    media_hotspots_field_widget_single_element_media_library_widget_form_alter($empty, new FormState(), []);
+    $this->assertSame(['#type' => 'container'], $empty);
+
+    $element = [
+      'selection' => [
+        0 => [
+          'rendered_entity' => ['#markup' => 'thumbnail'],
+          'target_id' => ['#type' => 'hidden', '#value' => $media->id()],
+        ],
+      ],
+    ];
+    media_hotspots_field_widget_single_element_media_library_widget_form_alter($element, new FormState(), []);
+
+    $this->assertContains('media-hotspots-selection', $element['selection'][0]['#attributes']['class']);
+    $this->assertArrayHasKey('edit_link', $element['selection'][0]);
+    $this->render($element);
+    // Static preview: pins are drawn, but do not open panels.
+    $this->assertCount(1, $this->cssSelect('span.media-hotspots__pin'));
+    $this->assertCount(0, $this->cssSelect('.media-hotspots__panel'));
   }
 
   /**
