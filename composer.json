@@ -6,5 +6,8 @@
     "homepage": "https://www.drupal.org/project/media_hotspots",
     "require": {
         "drupal/core": "^10.3 || ^11"
+    },
+    "require-dev": {
+        "drush/drush": "^13"
     }
 }
