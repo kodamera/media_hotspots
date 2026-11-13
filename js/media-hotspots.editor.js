@@ -16,10 +16,11 @@
   const clamp = (value) => Math.min(100, Math.max(0, value));
 
   /**
-   * Finds the image to draw: the saved image, or the one just uploaded.
+   * Finds the image to draw: the one in the upload widget, or the saved one.
    *
-   * The upload widget only shows a small preview, so its URL is turned back
-   * into the original file's URL when it is an image style URL.
+   * The upload widget links to the original file, also right after an upload
+   * before the media is saved. Its preview is a small image style derivative,
+   * possibly in another format, so it is not used.
    *
    * @param {HTMLElement} canvas
    *   The editor canvas.
@@ -28,18 +29,17 @@
    *   The image URL, or an empty string.
    */
   function imageUrl(canvas) {
-    const form = canvas.closest('form');
     const field = canvas.dataset.sourceField;
-    const preview =
+    const upload =
       field &&
-      form?.querySelector(
-        `[data-drupal-selector="edit-${field.replace(/_/g, '-')}-wrapper"] img`,
-      );
-    if (preview) {
-      return preview.src.replace(
-        /\/styles\/[^/]+\/(public|private)\//,
-        (match, scheme) => (scheme === 'public' ? '/' : '/system/files/'),
-      );
+      canvas
+        .closest('form')
+        ?.querySelector(
+          `[data-drupal-selector="edit-${field.replace(/_/g, '-')}-wrapper"]`,
+        );
+    if (upload) {
+      // No file link means the image was removed.
+      return upload.querySelector('.file a[href]')?.href || '';
     }
     return canvas.dataset.imageUrl || '';
   }
@@ -65,7 +65,19 @@
       canvas.append(this.wrapper);
 
       this.stage.addEventListener('click', (event) => this.onStageClick(event));
-      field.addEventListener('input', () => this.render());
+      field.addEventListener('input', (event) => {
+        // Keep a hotspot's heading in the list in step with its title.
+        if (event.target.matches('.js-media-hotspot-title')) {
+          const summary = event.target
+            .closest('.js-media-hotspot-item')
+            ?.querySelector(':scope > summary');
+          if (summary) {
+            summary.textContent =
+              event.target.value.trim() || Drupal.t('New hotspot');
+          }
+        }
+        this.render();
+      });
       field.addEventListener('toggle', () => this.render(), true);
     }
 
@@ -209,7 +221,8 @@
       });
       item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       if (focus) {
-        item.querySelector('.js-media-hotspot-title')?.focus();
+        // Wait for Drupal's Ajax handling, which may move focus itself.
+        setTimeout(() => item.querySelector('.js-media-hotspot-title')?.focus());
       }
       this.render();
     }

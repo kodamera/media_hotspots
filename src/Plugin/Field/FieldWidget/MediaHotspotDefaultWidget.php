@@ -30,11 +30,11 @@ class MediaHotspotDefaultWidget extends WidgetBase {
     /** @var \Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem $item */
     $item = $items[$delta];
 
-    $element += [
-      '#type' => 'details',
-      '#open' => $item->isEmpty(),
-      '#title' => $item->title ?: $this->t('New hotspot'),
-    ];
+    // Replace the generic "Hotspots (value 1)" title of multi-value fields.
+    $element['#type'] = 'details';
+    $element['#open'] = $item->isEmpty();
+    $element['#title'] = $item->title ?: $this->t('New hotspot');
+    $element['#title_display'] = 'before';
 
     $element['title'] = [
       '#type' => 'textfield',
