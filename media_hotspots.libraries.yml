@@ -27,3 +27,15 @@ ckeditor:
     component:
       css/media-hotspots.css: {}
       css/media-hotspots.ckeditor.css: {}
+
+# The visual hotspot editor widget.
+editor:
+  css:
+    component:
+      css/media-hotspots.css: {}
+      css/media-hotspots.editor.css: {}
+  js:
+    js/media-hotspots.editor.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

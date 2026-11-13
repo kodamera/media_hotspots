@@ -31,7 +31,7 @@ content:
       preview_image_style: thumbnail
     third_party_settings: {  }
   field_hotspots:
-    type: media_hotspot_default
+    type: media_hotspot_editor
     weight: 1
     region: content
     settings: {  }

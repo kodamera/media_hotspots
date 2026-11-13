@@ -1,0 +1,49 @@
+/**
+ * @file
+ * The visual hotspot editor.
+ */
+
+.media-hotspots-editor__canvas {
+  margin-block-end: 1rem;
+}
+
+.media-hotspots-editor__help,
+.media-hotspots-editor__image {
+  display: none;
+}
+
+.media-hotspots-editor__canvas.has-image .media-hotspots-editor__help,
+.media-hotspots-editor__canvas.has-image .media-hotspots-editor__image {
+  display: block;
+}
+
+.media-hotspots-editor__canvas.has-image .media-hotspots-editor__empty {
+  display: none;
+}
+
+.media-hotspots-editor__image {
+  max-width: 48rem;
+  user-select: none;
+}
+
+.media-hotspots-editor__image .media-hotspots__stage {
+  cursor: crosshair;
+}
+
+.media-hotspots-editor__image .media-hotspots__pin {
+  cursor: grab;
+  touch-action: none;
+}
+
+.media-hotspots-editor__image .media-hotspots__pin.is-dragging {
+  cursor: grabbing;
+}
+
+.media-hotspots-editor__image .media-hotspots__pin.is-selected {
+  --media-hotspots-pin-bg: #fff;
+  --media-hotspots-pin-color: #1d4ed8;
+  --media-hotspots-pin-border: #1d4ed8;
+
+  z-index: 1;
+  scale: 1.2;
+}

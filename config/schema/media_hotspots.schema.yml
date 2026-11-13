@@ -52,3 +52,8 @@ field.formatter.settings.media_hotspots:
 media.source.hotspot_image:
   type: media.source.field_aware
   label: '"Hotspot image" media source configuration'
+
+field.widget.settings.media_hotspot_editor:
+  type: mapping
+  label: 'Visual hotspot editor widget settings'
+  mapping: {  }
