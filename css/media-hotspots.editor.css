@@ -71,3 +71,21 @@
   font-weight: 600;
   opacity: 0.7;
 }
+
+/* The pin's number in front of a hotspot's heading in the list. */
+.media-hotspots-editor__number {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: 0.5rem;
+  padding-inline: 0.25rem;
+  vertical-align: middle;
+  color: var(--media-hotspots-pin-color, #fff);
+  border-radius: 0.75rem;
+  background: var(--media-hotspots-pin-bg, #1d4ed8);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}

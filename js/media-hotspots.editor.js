@@ -73,19 +73,13 @@
       this.selectedIndex = null;
 
       this.stage.addEventListener('click', (event) => this.onStageClick(event));
-      field.addEventListener('input', (event) => {
-        // Keep a hotspot's heading in the list in step with its title.
-        if (event.target.matches('.js-media-hotspot-title')) {
-          const summary = event.target
-            .closest('.js-media-hotspot-item')
-            ?.querySelector(':scope > summary');
-          if (summary) {
-            summary.textContent =
-              event.target.value.trim() || Drupal.t('New hotspot');
-          }
+      field.addEventListener('input', () => this.render());
+      // Dragging a row in the list changes the order, and so the numbers.
+      new MutationObserver((mutations) => {
+        if (mutations.some((mutation) => mutation.target.matches?.('tbody'))) {
+          this.render();
         }
-        this.render();
-      });
+      }).observe(field, { childList: true, subtree: true });
       // Opening a hotspot in the list selects it. Handled on the summary
       // click, not on "toggle", which also fires for hotspots the server
       // renders open.
@@ -139,6 +133,33 @@
     }
 
     /**
+     * Sets a hotspot's heading in the list: its pin number and title.
+     */
+    static label(item, number) {
+      const summary = item.querySelector(':scope > summary');
+      if (!summary) {
+        return;
+      }
+      const title =
+        HotspotEditor.values(item).title || Drupal.t('New hotspot');
+      const badge = summary.querySelector('.media-hotspots-editor__number');
+      if (
+        summary.lastChild?.nodeValue === title &&
+        (badge?.textContent ?? null) === (number ? String(number) : null)
+      ) {
+        return;
+      }
+      const children = [document.createTextNode(title)];
+      if (number) {
+        const numberBadge = document.createElement('span');
+        numberBadge.className = 'media-hotspots-editor__number';
+        numberBadge.textContent = number;
+        children.unshift(numberBadge);
+      }
+      summary.replaceChildren(...children);
+    }
+
+    /**
      * Redraws the image and pins from the current field values.
      */
     render() {
@@ -152,7 +173,9 @@
         .querySelectorAll('.media-hotspots__pin')
         .forEach((pin) => pin.remove());
       this.items().forEach((item, index) => {
-        if (!HotspotEditor.isPlaced(item)) {
+        const placed = HotspotEditor.isPlaced(item);
+        HotspotEditor.label(item, placed ? index + 1 : null);
+        if (!placed) {
           return;
         }
         const { title, x, y } = HotspotEditor.values(item);
