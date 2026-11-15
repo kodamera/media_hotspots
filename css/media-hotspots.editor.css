@@ -46,3 +46,28 @@
   z-index: 1;
   scale: 1.2;
 }
+
+/* The selected hotspot's fields, moved here right below the image. */
+.media-hotspots-editor__selected:not(:empty) {
+  margin-block-start: 1rem;
+}
+
+.media-hotspots-editor__selected .js-media-hotspot-item {
+  margin: 0;
+}
+
+/* Stands in for a hotspot in the list while its fields are below the image. */
+.media-hotspots-editor__placeholder {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  text-align: start;
+  color: inherit;
+  border: 1px dashed currentColor;
+  border-radius: 2px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  opacity: 0.7;
+}

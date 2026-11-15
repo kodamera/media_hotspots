@@ -57,6 +57,13 @@ class MediaHotspotEditorWidget extends MediaHotspotDefaultWidget {
     ];
     $elements['#attached']['library'][] = 'media_hotspots/editor';
 
+    // Small remove buttons, like the add button.
+    foreach ($elements['widget'] ?? [] as $delta => $element) {
+      if (is_int($delta) && isset($element['_actions']['delete'])) {
+        $elements['widget'][$delta]['_actions']['delete']['#button_type'] = 'small';
+      }
+    }
+
     return $elements;
   }
 
@@ -65,6 +72,8 @@ class MediaHotspotEditorWidget extends MediaHotspotDefaultWidget {
    */
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state): array {
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
+    // The script opens a hotspot's fields when it is selected.
+    $element['#open'] = FALSE;
     $element['#attributes']['class'][] = 'js-media-hotspot-item';
     $element['title']['#attributes']['class'][] = 'js-media-hotspot-title';
     $element['position']['x']['#attributes']['class'][] = 'js-media-hotspot-x';

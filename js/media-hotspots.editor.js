@@ -7,7 +7,7 @@
  * and writes their values, so saving and validation work as without it.
  */
 
-((Drupal, once) => {
+((Drupal, drupalSettings, once) => {
   const STEP = 0.5;
   const BIG_STEP = 5;
   const DRAG_THRESHOLD = 3;
@@ -64,6 +64,14 @@
       this.wrapper.append(this.stage);
       canvas.append(this.wrapper);
 
+      // The selected hotspot's fields are moved here, right below the image,
+      // and a placeholder keeps their place in the list.
+      this.slot = document.createElement('div');
+      this.slot.className = 'media-hotspots-editor__selected';
+      canvas.append(this.slot);
+      this.selected = null;
+      this.selectedIndex = null;
+
       this.stage.addEventListener('click', (event) => this.onStageClick(event));
       field.addEventListener('input', (event) => {
         // Keep a hotspot's heading in the list in step with its title.
@@ -78,11 +86,41 @@
         }
         this.render();
       });
-      field.addEventListener('toggle', () => this.render(), true);
+      // Opening a hotspot in the list selects it. Handled on the summary
+      // click, not on "toggle", which also fires for hotspots the server
+      // renders open.
+      field.addEventListener('click', (event) => {
+        const summary = event.target.closest('summary');
+        const item = summary?.parentElement;
+        if (!item?.matches('.js-media-hotspot-item') || summary !== item.querySelector(':scope > summary')) {
+          return;
+        }
+        event.preventDefault();
+        if (item === this.selected) {
+          this.deselect();
+        }
+        else {
+          this.select(item, true);
+        }
+      });
     }
 
+    /**
+     * The hotspots in list order, including the one moved below the image.
+     */
     items() {
-      return [...this.field.querySelectorAll('.js-media-hotspot-item')];
+      const table = this.field.querySelector('.field-multiple-table');
+      if (!table) {
+        return [];
+      }
+      return [...table.querySelectorAll(':scope > tbody > tr')]
+        .map(
+          (row) =>
+            row.querySelector('.js-media-hotspot-item') ||
+            row.querySelector('.media-hotspots-editor__placeholder')
+              ?.mediaHotspotItem,
+        )
+        .filter(Boolean);
     }
 
     static values(item) {
@@ -121,7 +159,7 @@
         const pin = document.createElement('button');
         pin.type = 'button';
         pin.className = 'media-hotspots__pin';
-        pin.classList.toggle('is-selected', item.open);
+        pin.classList.toggle('is-selected', item === this.selected);
         pin.style.setProperty('--media-hotspots-x', `${clamp(x || 0)}%`);
         pin.style.setProperty('--media-hotspots-y', `${clamp(y || 0)}%`);
         pin.textContent = index + 1;
@@ -135,6 +173,19 @@
         this.bindPin(pin, item);
         this.stage.append(pin);
       });
+
+      if (this.selected?.mediaHotspotPlaceholder) {
+        const index = this.items().indexOf(this.selected) + 1;
+        this.selected.mediaHotspotPlaceholder.textContent = Drupal.t(
+          '@number. @title, edited below the image',
+          {
+            '@number': index,
+            '@title':
+              HotspotEditor.values(this.selected).title ||
+              Drupal.t('New hotspot'),
+          },
+        );
+      }
     }
 
     /**
@@ -213,18 +264,49 @@
     }
 
     /**
-     * Opens a hotspot's fields, closes the others and moves focus there.
+     * Shows a hotspot's fields right below the image.
      */
     select(item, focus = false) {
-      this.items().forEach((other) => {
-        other.open = other === item;
-      });
+      if (this.selected && this.selected !== item) {
+        this.deselect(false);
+      }
+      if (this.selected !== item) {
+        const placeholder = document.createElement('button');
+        placeholder.type = 'button';
+        placeholder.className = 'media-hotspots-editor__placeholder';
+        placeholder.mediaHotspotItem = item;
+        placeholder.addEventListener('click', () => this.select(item, true));
+        item.mediaHotspotPlaceholder = placeholder;
+        item.replaceWith(placeholder);
+        this.slot.append(item);
+        this.selected = item;
+      }
+      item.open = true;
+      this.selectedIndex = this.items().indexOf(item);
       item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       if (focus) {
         // Wait for Drupal's Ajax handling, which may move focus itself.
         setTimeout(() => item.querySelector('.js-media-hotspot-title')?.focus());
       }
       this.render();
+    }
+
+    /**
+     * Puts the selected hotspot's fields back in the list.
+     */
+    deselect(redraw = true) {
+      const item = this.selected;
+      if (!item) {
+        return;
+      }
+      this.selected = null;
+      this.selectedIndex = null;
+      item.mediaHotspotPlaceholder?.replaceWith(item);
+      item.mediaHotspotPlaceholder = null;
+      item.open = false;
+      if (redraw) {
+        this.render();
+      }
     }
 
     /**
@@ -261,6 +343,21 @@
      * Places a hotspot that was requested before the form added it.
      */
     afterRebuild() {
+      // "Add another" and "Remove" rebuild the whole list, including a fresh
+      // copy of the selected hotspot. Drop the old copy below the image and
+      // select the fresh one.
+      const placeholder = this.selected?.mediaHotspotPlaceholder;
+      if (this.selected && !placeholder?.isConnected) {
+        const index = this.selectedIndex;
+        const stale = this.selected;
+        this.selected = null;
+        Drupal.detachBehaviors(stale, drupalSettings, 'unload');
+        stale.remove();
+        const fresh = this.items()[index];
+        if (fresh && !this.pending) {
+          this.select(fresh);
+        }
+      }
       if (this.pending) {
         const empty = this.items().find(
           (item) => !HotspotEditor.isPlaced(item),
@@ -306,4 +403,4 @@
         .forEach((field) => field.mediaHotspotsEditor?.afterRebuild());
     },
   };
-})(Drupal, once);
+})(Drupal, drupalSettings, once);
