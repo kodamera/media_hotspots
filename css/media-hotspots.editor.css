@@ -107,3 +107,17 @@
   font-weight: 700;
   line-height: 1;
 }
+
+/* A compact list: each hotspot fills its row, Remove sits right next to it. */
+.media-hotspots-editor .field-multiple-table td:has(> .js-media-hotspot-item, > .media-hotspots-editor__placeholder) {
+  width: 100%;
+}
+
+.media-hotspots-editor .field-multiple-table td:has(> .button) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.media-hotspots-editor .field-multiple-table .js-media-hotspot-item {
+  margin-block: 0;
+}
