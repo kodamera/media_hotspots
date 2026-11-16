@@ -169,9 +169,9 @@
         this.image.src = url;
       }
 
-      this.stage
-        .querySelectorAll('.media-hotspots__pin')
-        .forEach((pin) => pin.remove());
+      // Pins are reused, not recreated, so a focused pin keeps focus and the
+      // arrow keys keep working after a click or a move.
+      const pins = [];
       this.items().forEach((item, index) => {
         const placed = HotspotEditor.isPlaced(item);
         HotspotEditor.label(item, placed ? index + 1 : null);
@@ -179,9 +179,15 @@
           return;
         }
         const { title, x, y } = HotspotEditor.values(item);
-        const pin = document.createElement('button');
-        pin.type = 'button';
-        pin.className = 'media-hotspots__pin';
+        let pin = item.mediaHotspotPin;
+        if (!pin) {
+          pin = document.createElement('button');
+          pin.type = 'button';
+          pin.className = 'media-hotspots__pin';
+          this.bindPin(pin, item);
+          item.mediaHotspotPin = pin;
+        }
+        pins.push(pin);
         pin.classList.toggle('is-selected', item === this.selected);
         pin.style.setProperty('--media-hotspots-x', `${clamp(x || 0)}%`);
         pin.style.setProperty('--media-hotspots-y', `${clamp(y || 0)}%`);
@@ -193,9 +199,22 @@
             '@title': title || Drupal.t('untitled'),
           }),
         );
-        this.bindPin(pin, item);
-        this.stage.append(pin);
       });
+      this.stage
+        .querySelectorAll('.media-hotspots__pin')
+        .forEach((pin) => pins.includes(pin) || pin.remove());
+      // Keep the tab order in list order. Only moves pins when the order
+      // changed, since moving the focused pin would drop its focus.
+      const current = [
+        ...this.stage.querySelectorAll('.media-hotspots__pin'),
+      ];
+      if (pins.some((pin, i) => current[i] !== pin)) {
+        const focused = document.activeElement;
+        this.stage.append(...pins);
+        if (pins.includes(focused)) {
+          focused.focus();
+        }
+      }
 
       if (this.selected?.mediaHotspotPlaceholder) {
         const index = this.items().indexOf(this.selected) + 1;
@@ -251,6 +270,9 @@
         else {
           this.select(item);
         }
+        // Safari does not focus buttons on click. Focus the pin so the
+        // arrow keys move it right away.
+        pin.focus();
       });
       pin.addEventListener('click', (event) => event.stopPropagation());
       pin.addEventListener('keydown', (event) => {
@@ -273,8 +295,6 @@
         const { x, y } = HotspotEditor.values(item);
         const [dx, dy] = keys[event.key];
         this.setPosition(item, x + dx * step, y + dy * step);
-        const index = this.items().indexOf(item);
-        this.stage.querySelectorAll('.media-hotspots__pin')[index]?.focus();
       });
     }
 
