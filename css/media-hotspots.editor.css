@@ -26,7 +26,7 @@
 }
 
 .media-hotspots-editor__image {
-  padding: 1rem;
+  padding: clamp(0.25rem, 2vw, 1rem);
   user-select: none;
   border: 1px solid #d3d4d9;
   border-radius: 0.5rem;
