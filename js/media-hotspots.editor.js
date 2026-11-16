@@ -64,11 +64,6 @@
       this.wrapper.append(this.stage);
       canvas.append(this.wrapper);
 
-      // The selected hotspot's fields are moved here, right below the image,
-      // and a placeholder keeps their place in the list.
-      this.slot = document.createElement('div');
-      this.slot.className = 'media-hotspots-editor__selected';
-      canvas.append(this.slot);
       this.selected = null;
       this.selectedIndex = null;
 
@@ -80,9 +75,9 @@
           this.render();
         }
       }).observe(field, { childList: true, subtree: true });
-      // Opening a hotspot in the list selects it. Handled on the summary
-      // click, not on "toggle", which also fires for hotspots the server
-      // renders open.
+      // The list works as an accordion: opening a hotspot selects it and
+      // closes the others. Handled on the summary click, not on "toggle",
+      // which also fires for hotspots the server renders open.
       field.addEventListener('click', (event) => {
         const summary = event.target.closest('summary');
         const item = summary?.parentElement;
@@ -90,7 +85,7 @@
           return;
         }
         event.preventDefault();
-        if (item === this.selected) {
+        if (item.open) {
           this.deselect();
         }
         else {
@@ -100,7 +95,7 @@
     }
 
     /**
-     * The hotspots in list order, including the one moved below the image.
+     * The hotspots in list order.
      */
     items() {
       const table = this.field.querySelector('.field-multiple-table');
@@ -108,12 +103,7 @@
         return [];
       }
       return [...table.querySelectorAll(':scope > tbody > tr')]
-        .map(
-          (row) =>
-            row.querySelector('.js-media-hotspot-item') ||
-            row.querySelector('.media-hotspots-editor__placeholder')
-              ?.mediaHotspotItem,
-        )
+        .map((row) => row.querySelector('.js-media-hotspot-item'))
         .filter(Boolean);
     }
 
@@ -212,21 +202,8 @@
         const focused = document.activeElement;
         this.stage.append(...pins);
         if (pins.includes(focused)) {
-          focused.focus();
+          focused.focus({ preventScroll: true });
         }
-      }
-
-      if (this.selected?.mediaHotspotPlaceholder) {
-        const index = this.items().indexOf(this.selected) + 1;
-        this.selected.mediaHotspotPlaceholder.textContent = Drupal.t(
-          '@number. @title, edited below the image',
-          {
-            '@number': index,
-            '@title':
-              HotspotEditor.values(this.selected).title ||
-              Drupal.t('New hotspot'),
-          },
-        );
       }
     }
 
@@ -271,8 +248,8 @@
           this.select(item);
         }
         // Safari does not focus buttons on click. Focus the pin so the
-        // arrow keys move it right away.
-        pin.focus();
+        // arrow keys move it right away, without scrolling back to it.
+        pin.focus({ preventScroll: true });
       });
       pin.addEventListener('click', (event) => event.stopPropagation());
       pin.addEventListener('keydown', (event) => {
@@ -307,49 +284,41 @@
     }
 
     /**
-     * Shows a hotspot's fields right below the image.
+     * Opens a hotspot in the list, closes the others and scrolls to it.
      */
-    select(item, focus = false) {
-      if (this.selected && this.selected !== item) {
-        this.deselect(false);
-      }
-      if (this.selected !== item) {
-        const placeholder = document.createElement('button');
-        placeholder.type = 'button';
-        placeholder.className = 'media-hotspots-editor__placeholder';
-        placeholder.mediaHotspotItem = item;
-        placeholder.addEventListener('click', () => this.select(item, true));
-        item.mediaHotspotPlaceholder = placeholder;
-        item.replaceWith(placeholder);
-        this.slot.append(item);
-        this.selected = item;
-      }
+    select(item, focus = false, scroll = true) {
+      this.items().forEach((other) => {
+        if (other !== item) {
+          other.open = false;
+        }
+      });
       item.open = true;
+      this.selected = item;
       this.selectedIndex = this.items().indexOf(item);
-      item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (scroll) {
+        item.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
       if (focus) {
         // Wait for Drupal's Ajax handling, which may move focus itself.
-        setTimeout(() => item.querySelector('.js-media-hotspot-title')?.focus());
+        setTimeout(() =>
+          item
+            .querySelector('.js-media-hotspot-title')
+            ?.focus({ preventScroll: true }),
+        );
       }
       this.render();
     }
 
     /**
-     * Puts the selected hotspot's fields back in the list.
+     * Closes the selected hotspot.
      */
-    deselect(redraw = true) {
-      const item = this.selected;
-      if (!item) {
-        return;
+    deselect() {
+      if (this.selected) {
+        this.selected.open = false;
       }
       this.selected = null;
       this.selectedIndex = null;
-      item.mediaHotspotPlaceholder?.replaceWith(item);
-      item.mediaHotspotPlaceholder = null;
-      item.open = false;
-      if (redraw) {
-        this.render();
-      }
+      this.render();
     }
 
     /**
@@ -386,19 +355,13 @@
      * Places a hotspot that was requested before the form added it.
      */
     afterRebuild() {
-      // "Add another" and "Remove" rebuild the whole list, including a fresh
-      // copy of the selected hotspot. Drop the old copy below the image and
-      // select the fresh one.
-      const placeholder = this.selected?.mediaHotspotPlaceholder;
-      if (this.selected && !placeholder?.isConnected) {
-        const index = this.selectedIndex;
-        const stale = this.selected;
+      // "Add another" and "Remove" rebuild the whole list. Keep the
+      // hotspot that was open open in the fresh list.
+      if (this.selected && !this.selected.isConnected) {
+        const fresh = this.items()[this.selectedIndex];
         this.selected = null;
-        Drupal.detachBehaviors(stale, drupalSettings, 'unload');
-        stale.remove();
-        const fresh = this.items()[index];
         if (fresh && !this.pending) {
-          this.select(fresh);
+          this.select(fresh, false, false);
         }
       }
       if (this.pending) {
@@ -434,6 +397,8 @@
             `[data-drupal-selector="edit-${source.replace(/_/g, '-')}-wrapper"]`,
           );
         if (upload) {
+          // Give the image field the same width as the editor.
+          upload.classList.add('media-hotspots-editor__source');
           new MutationObserver(() =>
             field.mediaHotspotsEditor.render(),
           ).observe(upload, { childList: true, subtree: true });

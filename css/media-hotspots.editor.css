@@ -3,7 +3,8 @@
  * The visual hotspot editor.
  */
 
-.media-hotspots-editor {
+.media-hotspots-editor,
+.media-hotspots-editor__source {
   max-width: 60rem;
 }
 
@@ -65,29 +66,9 @@
   scale: 1.2;
 }
 
-/* The selected hotspot's fields, moved here right below the image. */
-.media-hotspots-editor__selected:not(:empty) {
-  margin-block-start: 1rem;
-}
-
-.media-hotspots-editor__selected .js-media-hotspot-item {
-  margin: 0;
-}
-
-/* Stands in for a hotspot in the list while its fields are below the image. */
-.media-hotspots-editor__placeholder {
-  display: block;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  text-align: start;
-  color: inherit;
-  border: 1px dashed currentColor;
-  border-radius: 2px;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  opacity: 0.7;
+/* Leave room for the sticky toolbar when scrolling to a hotspot. */
+.media-hotspots-editor .js-media-hotspot-item {
+  scroll-margin-block-start: 6rem;
 }
 
 /* The pin's number in front of a hotspot's heading in the list. */
@@ -109,7 +90,7 @@
 }
 
 /* A compact list: each hotspot fills its row, Remove sits right next to it. */
-.media-hotspots-editor .field-multiple-table td:has(> .js-media-hotspot-item, > .media-hotspots-editor__placeholder) {
+.media-hotspots-editor .field-multiple-table td:has(> .js-media-hotspot-item) {
   width: 100%;
 }
 
