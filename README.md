@@ -41,8 +41,18 @@ needed.
 3. Click the image to add a hotspot. Drag it to move it, or select it and use
    the arrow keys.
 4. Give each hotspot a title. It is required, since screen readers announce
-   the pin by it. Text and link are optional.
+   the pin by it. Text, link and link text are optional.
 5. Save.
+
+## Kinds of hotspots
+
+A map often has more than one kind of pin, such as venues and bus stops. List
+them under Structure, Media types, Hotspot image, Manage fields, Hotspots, as
+"Variants". Editors then choose one per hotspot.
+
+The module does not style variants. Each pin gets the chosen key as
+`data-media-hotspots-variant` and as a class, for your theme to give a color
+or an icon, see [docs/theming.md](docs/theming.md).
 
 ## Where hotspot images can go
 

@@ -72,6 +72,28 @@ class MediaHotspotDefaultWidget extends WidgetBase {
       '#default_value' => $item->url,
       '#maxlength' => 2048,
     ];
+    $element['link_title'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Link text'),
+      '#description' => $this->t('Optional. "Read more" is used when empty.'),
+      '#default_value' => $item->link_title,
+      '#maxlength' => 255,
+    ];
+    $variants = $this->getFieldSetting('variants');
+    if ($variants) {
+      // A value no longer among the variants is kept until the editor
+      // changes it.
+      if ($item->variant && !isset($variants[$item->variant])) {
+        $variants[$item->variant] = $item->variant;
+      }
+      $element['variant'] = [
+        '#type' => 'select',
+        '#title' => $this->t('Variant'),
+        '#options' => $variants,
+        '#empty_option' => $this->t('- Standard -'),
+        '#default_value' => $item->variant,
+      ];
+    }
 
     return $element;
   }
@@ -90,6 +112,8 @@ class MediaHotspotDefaultWidget extends WidgetBase {
         'body' => $body['value'] ?? '',
         'format' => $body['format'] ?? NULL,
         'url' => trim((string) ($value['url'] ?? '')),
+        'link_title' => trim((string) ($value['link_title'] ?? '')),
+        'variant' => (string) ($value['variant'] ?? ''),
         '_weight' => $value['_weight'] ?? 0,
       ];
     }

@@ -8,6 +8,7 @@ use Drupal\Core\Field\Attribute\FieldType;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
 
@@ -23,6 +24,8 @@ use Drupal\Core\TypedData\DataDefinition;
  * @property string|null $body
  * @property string|null $format
  * @property string|null $url
+ * @property string|null $link_title
+ * @property string|null $variant
  */
 #[FieldType(
   id: "media_hotspot",
@@ -32,18 +35,63 @@ use Drupal\Core\TypedData\DataDefinition;
   default_formatter: "media_hotspot_list",
   column_groups: [
     "position" => [
-      "label" => new TranslatableMarkup("Position"),
-      "columns" => ["x", "y"],
+      "label" => new TranslatableMarkup("Position and variant"),
+      "columns" => ["x", "y", "variant"],
       "require_all_groups_for_translation" => TRUE,
     ],
     "content" => [
       "label" => new TranslatableMarkup("Title, text and link"),
-      "columns" => ["title", "body", "format", "url"],
+      "columns" => ["title", "body", "format", "url", "link_title"],
       "translatable" => TRUE,
     ],
   ],
 )]
 class MediaHotspotItem extends FieldItemBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function defaultFieldSettings(): array {
+    return ['variants' => []] + parent::defaultFieldSettings();
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function fieldSettingsForm(array $form, FormStateInterface $form_state): array {
+    $lines = [];
+    foreach ($this->getSetting('variants') as $key => $label) {
+      $lines[] = $key . '|' . $label;
+    }
+    $element['variants'] = [
+      '#type' => 'textarea',
+      '#title' => new TranslatableMarkup('Variants'),
+      '#description' => new TranslatableMarkup('Kinds of hotspots an editor can choose between, such as "stop|Bus stop". One per line, as key|label. The key is added to the pin as an attribute and a class for the theme to style. Leave empty for a single kind.'),
+      '#default_value' => implode("\n", $lines),
+      '#rows' => 4,
+      '#element_validate' => [[static::class, 'validateVariants']],
+    ];
+    return $element;
+  }
+
+  /**
+   * Turns the "key|label" lines of the variants setting into a map.
+   */
+  public static function validateVariants(array $element, FormStateInterface $form_state): void {
+    $variants = [];
+    foreach (preg_split('/\R/', trim((string) $element['#value'])) ?: [] as $line) {
+      if (trim($line) === '') {
+        continue;
+      }
+      [$key, $label] = array_map('trim', explode('|', $line, 2)) + [1 => ''];
+      if (!preg_match('/^[a-z0-9_-]{1,64}$/', $key)) {
+        $form_state->setError($element, new TranslatableMarkup('The key %key may only have lowercase letters, numbers, underscores and hyphens, 64 at most.', ['%key' => $key]));
+        return;
+      }
+      $variants[$key] = $label !== '' ? $label : $key;
+    }
+    $form_state->setValueForElement($element, $variants);
+  }
 
   /**
    * {@inheritdoc}
@@ -61,6 +109,10 @@ class MediaHotspotItem extends FieldItemBase {
       ->setLabel(new TranslatableMarkup('Text format'));
     $properties['url'] = DataDefinition::create('string')
       ->setLabel(new TranslatableMarkup('Link'));
+    $properties['link_title'] = DataDefinition::create('string')
+      ->setLabel(new TranslatableMarkup('Link text'));
+    $properties['variant'] = DataDefinition::create('string')
+      ->setLabel(new TranslatableMarkup('Variant'));
     return $properties;
   }
 
@@ -83,6 +135,8 @@ class MediaHotspotItem extends FieldItemBase {
         'body' => ['type' => 'text', 'size' => 'big', 'not null' => FALSE],
         'format' => ['type' => 'varchar_ascii', 'length' => 255, 'not null' => FALSE],
         'url' => ['type' => 'varchar', 'length' => 2048, 'not null' => FALSE],
+        'link_title' => ['type' => 'varchar', 'length' => 255, 'not null' => FALSE],
+        'variant' => ['type' => 'varchar_ascii', 'length' => 64, 'not null' => FALSE],
       ],
       'indexes' => [
         'format' => ['format'],
@@ -125,6 +179,15 @@ class MediaHotspotItem extends FieldItemBase {
             'message' => new TranslatableMarkup('The link must start with http://, https://, / or #.'),
           ],
         ],
+        'link_title' => [
+          'Length' => ['max' => 255],
+        ],
+        'variant' => [
+          'Regex' => [
+            'pattern' => '/^[a-z0-9_-]{0,64}$/',
+            'message' => new TranslatableMarkup('The variant may only have lowercase letters, numbers, underscores and hyphens.'),
+          ],
+        ],
       ]);
     return $constraints;
   }
@@ -140,6 +203,8 @@ class MediaHotspotItem extends FieldItemBase {
       'body' => 'Sample text for this hotspot.',
       'format' => \Drupal::config('filter.settings')->get('fallback_format'),
       'url' => '',
+      'link_title' => '',
+      'variant' => '',
     ];
   }
 

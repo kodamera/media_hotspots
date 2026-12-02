@@ -8,7 +8,7 @@ obvious from the code.
 | Piece | Where | Role |
 | --- | --- | --- |
 | Media source `hotspot_image` | `src/Plugin/media/Source/HotspotImage.php` | Marks a media type as a hotspot image. Otherwise identical to core's image source. |
-| Field type `media_hotspot` | `src/Plugin/Field/FieldType/MediaHotspotItem.php` | One pin: `x`, `y`, `title`, `body`, `format`, `url`. Multi-value, one item per pin. |
+| Field type `media_hotspot` | `src/Plugin/Field/FieldType/MediaHotspotItem.php` | One pin: `x`, `y`, `title`, `body`, `format`, `url`, `link_title`, `variant`. Multi-value, one item per pin. |
 | Formatter `media_hotspots` | `src/Plugin/Field/FieldFormatter/MediaHotspotsImageFormatter.php` | Renders the image with its pins. The main output of the module. |
 | Formatter `media_hotspot_list` | `src/Plugin/Field/FieldFormatter/MediaHotspotListFormatter.php` | Renders the pins as a plain list, as a text alternative. |
 | Widget `media_hotspot_default` | `src/Plugin/Field/FieldWidget/MediaHotspotDefaultWidget.php` | Plain form fields per pin. Works without JavaScript. |
@@ -36,9 +36,13 @@ formatted text with its own `format`. `url` is a path or absolute URL, checked
 on input and again on output (`buildUrl()` drops anything with a dangerous
 protocol).
 
+`variant` is a key from the field's `variants` setting, a map of key to label
+that a site fills in. The module only passes the key to the markup: what a
+variant looks like is the theme's business.
+
 The field type declares two column groups for translation: position (`x`,
-`y`) and content (`title`, `body`, `format`, `url`), so pins can be translated
-without being moved.
+`y`, `variant`) and content (`title`, `body`, `format`, `url`, `link_title`),
+so pins can be translated without being moved.
 
 ## Decisions
 

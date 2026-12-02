@@ -232,6 +232,7 @@ class MediaHotspotsImageFormatter extends ImageFormatter {
         'x' => (float) $hotspot->x,
         'y' => (float) $hotspot->y,
         'title' => $hotspot->title,
+        'variant' => preg_match('/^[a-z0-9_-]{1,64}$/', (string) $hotspot->variant) ? $hotspot->variant : NULL,
         'body' => NULL,
         'link' => NULL,
       ];
@@ -244,9 +245,12 @@ class MediaHotspotsImageFormatter extends ImageFormatter {
         ];
       }
       if ($interactive && ($url = $this->buildUrl((string) $hotspot->url))) {
+        $link_title = trim((string) $hotspot->link_title);
         $pin['link'] = [
           '#type' => 'link',
-          '#title' => $this->t('Read more<span class="visually-hidden"> about @title</span>', ['@title' => $hotspot->title]),
+          '#title' => $link_title !== ''
+            ? $link_title
+            : $this->t('Read more<span class="visually-hidden"> about @title</span>', ['@title' => $hotspot->title]),
           '#url' => $url,
           '#attributes' => ['class' => ['media-hotspots__link']],
         ];

@@ -6,7 +6,13 @@ field.storage_settings.media_hotspot:
 field.field_settings.media_hotspot:
   type: mapping
   label: 'Hotspot field settings'
-  mapping: {  }
+  mapping:
+    variants:
+      type: sequence
+      label: 'Variants'
+      sequence:
+        type: label
+        label: 'Variant label'
 
 field.value.media_hotspot:
   type: mapping
@@ -30,6 +36,12 @@ field.value.media_hotspot:
     url:
       type: string
       label: 'Link'
+    link_title:
+      type: label
+      label: 'Link text'
+    variant:
+      type: string
+      label: 'Variant'
 
 field.widget.settings.media_hotspot_default:
   type: mapping

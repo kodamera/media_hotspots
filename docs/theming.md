@@ -54,6 +54,19 @@ Set custom properties on `.media-hotspots` or any ancestor.
 | `--media-hotspots-control-size` | `2.5rem` | Their width and height. |
 | `--media-hotspots-controls-height` | control size + `0.5rem` | Room full screen leaves below the image for the buttons. Set it if your buttons are taller. |
 
+### Variants
+
+When the hotspot field has variants, a pin with one chosen gets the key as an
+attribute and as a class. The module gives them no look of their own.
+
+    .media-hotspots__pin--stop {
+      --media-hotspots-pin-bg: #b45309;
+    }
+
+    [data-media-hotspots-variant="stop"] { … }
+
+In a template the key is `pin.variant`.
+
 ## 2. Replace the look
 
 Switch the theme files off in your theme's `.info.yml`. The pins still sit in

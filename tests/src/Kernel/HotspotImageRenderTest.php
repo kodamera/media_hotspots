@@ -86,6 +86,8 @@ class HotspotImageRenderTest extends KernelTestBase {
         'body' => '<p>Open 8–17.</p>',
         'format' => 'plain_text',
         'url' => '/node/1',
+        'link_title' => 'Plan your visit',
+        'variant' => 'entrance',
       ],
       ['x' => 75.5, 'y' => 10, 'title' => 'Parking', 'url' => 'javascript:alert(1)'],
     ]);
@@ -105,8 +107,15 @@ class HotspotImageRenderTest extends KernelTestBase {
     $this->assertSame((string) $buttons[0]['popovertarget'], (string) $panels[0]['id']);
     $this->assertNotSame((string) $panels[0]['id'], (string) $panels[1]['id']);
 
-    // Only the safe link renders.
-    $this->assertCount(1, $this->cssSelect('a.media-hotspots__link'));
+    // Only the safe link renders, with the pin's own link text.
+    $links = $this->cssSelect('a.media-hotspots__link');
+    $this->assertCount(1, $links);
+    $this->assertSame('Plan your visit', (string) $links[0]);
+
+    // A variant is exposed for the theme to style, and only when chosen.
+    $this->assertSame('entrance', (string) $buttons[0]['data-media-hotspots-variant']);
+    $this->assertStringContainsString('media-hotspots__pin--entrance', (string) $buttons[0]['class']);
+    $this->assertNull($buttons[1]['data-media-hotspots-variant']);
     $this->assertStringNotContainsString('javascript:', $this->getRawContent());
   }
 

@@ -10,8 +10,11 @@
  *   - number: The pin's position in the list, starting at 1.
  *   - x, y: Position in percent of the image's width and height.
  *   - title: Plain text title, also the pin's accessible name.
+ *   - variant: Key of the kind of hotspot, when the field has variants and
+ *     one is chosen, or empty.
  *   - body: Rendered text, or empty.
- *   - link: Rendered "Read more" link, or empty.
+ *   - link: Rendered link, with the pin's own link text or "Read more", or
+ *     empty.
  * - interactive: Whether pins open a panel. When false, pins are only drawn.
  * - zoom: Whether to show zoom buttons.
  * - fullscreen: Whether to show a full screen button.
@@ -47,12 +50,12 @@
       {{ image }}
       {% for pin in pins %}
         {% if interactive %}
-          <button type="button" class="media-hotspots__pin" data-media-hotspots-pin style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" popovertarget="{{ pin.id }}">
+          <button type="button" class="media-hotspots__pin{{ pin.variant ? ' media-hotspots__pin--' ~ pin.variant }}" data-media-hotspots-pin{% if pin.variant %} data-media-hotspots-variant="{{ pin.variant }}"{% endif %} style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" popovertarget="{{ pin.id }}">
             <span aria-hidden="true">{{ pin.number }}</span>
             <span class="visually-hidden">{{ pin.title }}</span>
           </button>
         {% else %}
-          <span class="media-hotspots__pin" data-media-hotspots-pin style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" aria-hidden="true">{{ pin.number }}</span>
+          <span class="media-hotspots__pin{{ pin.variant ? ' media-hotspots__pin--' ~ pin.variant }}" data-media-hotspots-pin{% if pin.variant %} data-media-hotspots-variant="{{ pin.variant }}"{% endif %} style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" aria-hidden="true">{{ pin.number }}</span>
         {% endif %}
       {% endfor %}
     </div>
