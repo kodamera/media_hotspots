@@ -1,0 +1,103 @@
+<?php
+
+/**
+ * @file
+ * Update functions for Media Hotspots.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Sql\SqlContentEntityStorage;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem;
+
+/**
+ * Give every hotspot an ID, so translations follow a hotspot that is moved.
+ */
+function media_hotspots_update_11001(): void {
+  $database = \Drupal::database();
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $schema_repository = \Drupal::service('entity.last_installed_schema.repository');
+  $schema_store = \Drupal::keyValue('entity.storage_schema.sql');
+  $uuid = \Drupal::service('uuid');
+
+  // Deleted fields waiting to be purged: purging reads every column.
+  $deleted = $entity_type_manager->getStorage('field_storage_config')
+    ->loadByProperties(['type' => 'media_hotspot', 'deleted' => TRUE, 'include_deleted' => TRUE]);
+  foreach ($deleted as $field_storage) {
+    $storage = $entity_type_manager->getStorage($field_storage->getTargetEntityTypeId());
+    if (!$storage instanceof SqlContentEntityStorage) {
+      continue;
+    }
+    $table_mapping = $storage->getTableMapping();
+    $column = $table_mapping->getFieldColumnName($field_storage, 'id');
+    $spec = MediaHotspotItem::schema($field_storage)['columns']['id'];
+    $tables = [
+      $table_mapping->getDedicatedDataTableName($field_storage, TRUE),
+      $table_mapping->getDedicatedRevisionTableName($field_storage, TRUE),
+    ];
+    foreach ($tables as $table) {
+      if ($database->schema()->tableExists($table) && !$database->schema()->fieldExists($table, $column)) {
+        $database->schema()->addField($table, $column, $spec);
+      }
+    }
+  }
+
+  foreach (FieldStorageConfig::loadMultiple() as $field_storage) {
+    if ($field_storage->getType() !== 'media_hotspot') {
+      continue;
+    }
+    $entity_type_id = $field_storage->getTargetEntityTypeId();
+    $field_name = $field_storage->getName();
+    $storage = $entity_type_manager->getStorage($entity_type_id);
+    if (!$storage instanceof SqlContentEntityStorage) {
+      continue;
+    }
+    $table_mapping = $storage->getTableMapping();
+    $column = $table_mapping->getFieldColumnName($field_storage, 'id');
+    $spec = MediaHotspotItem::schema($field_storage)['columns']['id'];
+    $tables = [$table_mapping->getDedicatedDataTableName($field_storage)];
+    if ($entity_type_manager->getDefinition($entity_type_id)->isRevisionable()) {
+      $tables[] = $table_mapping->getDedicatedRevisionTableName($field_storage);
+    }
+
+    // The same hotspot has the same ID in every language and every revision.
+    // Before this update a hotspot was only known by its place in the list.
+    $ids = [];
+    foreach ($tables as $table) {
+      if (!$database->schema()->tableExists($table)) {
+        continue;
+      }
+      if (!$database->schema()->fieldExists($table, $column)) {
+        $database->schema()->addField($table, $column, $spec);
+      }
+      $rows = $database->select($table, 't')
+        ->fields('t', ['entity_id', 'delta'])
+        ->isNull($column)
+        ->distinct()
+        ->execute();
+      foreach ($rows as $row) {
+        $id = $ids[$row->entity_id][$row->delta] ??= $uuid->generate();
+        $database->update($table)
+          ->fields([$column => $id])
+          ->condition('entity_id', $row->entity_id)
+          ->condition('delta', $row->delta)
+          ->isNull($column)
+          ->execute();
+      }
+    }
+
+    // Tell Drupal the stored schema has the column, or it reports a mismatch.
+    $key = $entity_type_id . '.field_schema_data.' . $field_name;
+    $field_schema = $schema_store->get($key);
+    if (is_array($field_schema)) {
+      foreach ($tables as $table) {
+        if (isset($field_schema[$table])) {
+          $field_schema[$table]['fields'][$column] = $spec;
+        }
+      }
+      $schema_store->set($key, $field_schema);
+    }
+    $schema_repository->setLastInstalledFieldStorageDefinition($field_storage);
+  }
+}

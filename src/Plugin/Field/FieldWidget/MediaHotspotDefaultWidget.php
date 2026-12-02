@@ -36,6 +36,12 @@ class MediaHotspotDefaultWidget extends WidgetBase {
     $element['#title'] = $item->title ?: $this->t('New hotspot');
     $element['#title_display'] = 'before';
 
+    // A hidden field and not a value, so it stays with what is typed in its
+    // row when rows are dragged and the form is rebuilt.
+    $element['id'] = [
+      '#type' => 'hidden',
+      '#default_value' => $item->id,
+    ];
     $element['title'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Title'),
@@ -106,6 +112,7 @@ class MediaHotspotDefaultWidget extends WidgetBase {
       $title = trim((string) ($value['title'] ?? ''));
       $body = $value['body'] ?? [];
       $value = [
+        'id' => ($value['id'] ?? '') !== '' ? (string) $value['id'] : NULL,
         'title' => $title,
         'x' => $title === '' ? NULL : (float) ($value['position']['x'] ?? 0),
         'y' => $title === '' ? NULL : (float) ($value['position']['y'] ?? 0),

@@ -33,10 +33,11 @@ use Drupal\Core\TypedData\DataDefinition;
   description: new TranslatableMarkup("A pin on an image with a title, text and an optional link."),
   default_widget: "media_hotspot_default",
   default_formatter: "media_hotspot_list",
+  constraints: ["MediaHotspotsSharedPositions" => []],
   column_groups: [
     "position" => [
-      "label" => new TranslatableMarkup("Position and variant"),
-      "columns" => ["x", "y", "variant"],
+      "label" => new TranslatableMarkup("Hotspots and their position"),
+      "columns" => ["id"],
       "require_all_groups_for_translation" => TRUE,
     ],
     "content" => [
@@ -97,6 +98,8 @@ class MediaHotspotItem extends FieldItemBase {
    * {@inheritdoc}
    */
   public static function propertyDefinitions(FieldStorageDefinitionInterface $field_definition): array {
+    $properties['id'] = DataDefinition::create('string')
+      ->setLabel(new TranslatableMarkup('ID'));
     $properties['x'] = DataDefinition::create('float')
       ->setLabel(new TranslatableMarkup('Horizontal position (%)'));
     $properties['y'] = DataDefinition::create('float')
@@ -129,6 +132,7 @@ class MediaHotspotItem extends FieldItemBase {
   public static function schema(FieldStorageDefinitionInterface $field_definition): array {
     return [
       'columns' => [
+        'id' => ['type' => 'varchar_ascii', 'length' => 36, 'not null' => FALSE],
         'x' => ['type' => 'float', 'not null' => FALSE],
         'y' => ['type' => 'float', 'not null' => FALSE],
         'title' => ['type' => 'varchar', 'length' => 255, 'not null' => FALSE],
@@ -166,6 +170,12 @@ class MediaHotspotItem extends FieldItemBase {
     $constraints[] = $this->getTypedDataManager()
       ->getValidationConstraintManager()
       ->create('ComplexData', [
+        'id' => [
+          'Regex' => [
+            'pattern' => '/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i',
+            'message' => new TranslatableMarkup('The ID of a hotspot must be a UUID.'),
+          ],
+        ],
         'x' => $position,
         'y' => $position,
         // Every pin needs a title: it is the pin's accessible name.

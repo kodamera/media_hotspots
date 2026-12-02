@@ -18,6 +18,9 @@ field.value.media_hotspot:
   type: mapping
   label: 'Default value'
   mapping:
+    id:
+      type: string
+      label: 'ID'
     x:
       type: float
       label: 'Horizontal position (%)'

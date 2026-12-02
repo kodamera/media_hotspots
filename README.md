@@ -44,7 +44,9 @@ needed.
    the arrow keys. To line hotspots up exactly, type the numbers under
    "Exact position".
 4. Give each hotspot a title. It is required, since screen readers announce
-   the pin by it. Text, link and link text are optional.
+   the pin by it. Text, link and link text are optional. The text takes a
+   text format, so with CKEditor 5 on that format it can have bold, lists
+   and links.
 5. Save.
 
 ![The media form: a click on the image adds hotspot 7, its title is typed in the fields below, and the pin is dragged to a new spot.](docs/images/editor.gif)
@@ -62,6 +64,25 @@ them under Structure, Media types, Hotspot image, Manage fields, Hotspots, as
 The module does not style variants. Each pin gets the chosen key as
 `data-media-hotspots-variant` and as a class, for your theme to give a color
 or an icon, see [docs/theming.md](docs/theming.md).
+
+## Translation
+
+Hotspot images are translated like other media. Switch translation on for the
+"Hotspot image" media type under Configuration, Content language and
+translation, and leave the boxes of the Hotspots field as they are.
+
+- Title, text, link and link text are translated per language.
+- The hotspots themselves are shared. Adding, moving or removing one in any
+  language does so in all of them, and every hotspot keeps its translation.
+- A new hotspot starts out in the other languages with the texts it was given,
+  ready to be translated.
+
+With Content Moderation, a draft can change titles and texts. Hotspots are
+added, moved and removed in the published version, so that one language's
+draft cannot undo what another has published.
+
+To give every language hotspots of its own, check "Hotspots and their
+position" for the field on that page.
 
 ## Where hotspot images can go
 

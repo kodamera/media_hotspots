@@ -1,8 +1,13 @@
+andra
 ddev
 hotspot
 hotspots
 karta
 kodamera
+lilla
+matgatan
+mattorget
+områdeskarta
 scen
 scenen
 stora

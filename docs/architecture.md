@@ -13,6 +13,7 @@ obvious from the code.
 | Formatter `media_hotspot_list` | `src/Plugin/Field/FieldFormatter/MediaHotspotListFormatter.php` | Renders the pins as a plain list, as a text alternative. |
 | Widget `media_hotspot_default` | `src/Plugin/Field/FieldWidget/MediaHotspotDefaultWidget.php` | Plain form fields per pin. Works without JavaScript. |
 | Widget `media_hotspot_editor` | `src/Plugin/Field/FieldWidget/MediaHotspotEditorWidget.php` | The same fields with the image on top to click and drag on. |
+| Translation | `src/Hook/TranslationHooks.php` | Pin IDs, and positions shared between languages. See [Translation](#translation). |
 | Hooks | `src/Hook/MediaHotspotsHooks.php` | Help, the theme hook and its suggestions, the media library widget preview, the media library grid display when Media Library is installed afterwards. There is no `.module` file. |
 | Template `media_hotspots` | `templates/media-hotspots.html.twig` | All front-end markup. |
 | Front-end scripts | `js/media-hotspots.js`, `js/media-hotspots.controls.js` | Placing panels, and zoom plus full screen. |
@@ -40,9 +41,47 @@ protocol).
 that a site fills in. The module only passes the key to the markup: what a
 variant looks like is the theme's business.
 
-The field type declares two column groups for translation: position (`x`,
-`y`, `variant`) and content (`title`, `body`, `format`, `url`, `link_title`),
-so pins can be translated without being moved.
+`id` is a UUID that tells one pin from another. It is set when a pin is first
+saved and never shown.
+
+### Translation
+
+Translation uses core's column synchronization, the same that shares the file
+of an image field between languages and translates its alt text. The field
+type declares two column groups: "Hotspots and their position" (`id`) and
+"Title, text and link" (`title`, `body`, `format`, `url`, `link_title`).
+
+Content Translation tells the values of a field apart by the columns it
+synchronizes. That is why the group holds the ID and not `x` and `y`: a
+position changes when a pin is moved, and core would then pair the pin with
+the translation of whichever pin had its place in the list. With the ID, core
+handles adding, removing and reordering.
+
+`TranslationHooks` does the two things core cannot:
+
+- `assignIds()` runs before Content Translation and gives new pins an ID. It
+  always runs. Pins saved without one, as by an import or over an API, are
+  matched to the pins that were there: by position, then by place in the
+  list. Only what is left gets a new ID.
+- `synchronizePositions()` runs after it and copies `x`, `y` and `variant`
+  to the other languages, by ID. A pin that is new gets all its values
+  copied, where core would give it the texts of the pin that had its place.
+  It only acts when the group is synchronized, which is the default once
+  translation is switched on for the media type.
+
+The language copied from is the one Content Translation copies from
+(`getSourceLangcode()` mirrors `synchronizeFields()`): the one being saved,
+or, when a draft is published over a newer published version, one of the
+others, which hold what is published now.
+
+That last rule is why a draft cannot move a pin. Core already refuses a
+draft that adds or removes one, since that changes a synchronized column.
+The `MediaHotspotsSharedPositions` constraint refuses a move the same way.
+Drafts translate. The published version is where pins are placed.
+
+In the editor the ID is a hidden field in each row, not a server-side value:
+rows can be dragged, and after a rebuild a value would belong to another row
+than the one it was typed in.
 
 ## Decisions
 
