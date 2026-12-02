@@ -12,3 +12,7 @@ variables:
   # The module supports the two Drupal 11 minors with security support.
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
+  # Opting in only adds the jobs as manual ones. These run them on every
+  # push and merge request.
+  _AUTORUN_PREVIOUS_MINOR: push-and-mr
+  _AUTORUN_NEXT_MINOR: push-and-mr
