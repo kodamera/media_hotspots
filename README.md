@@ -16,7 +16,7 @@ Gutenberg, Layout Builder, Paragraphs and any media reference field.
 
 ## Requirements
 
-- Drupal 10.3 or later, or Drupal 11.
+- Drupal 11.1 or later.
 - The core Media, Image and Filter modules.
 - A browser with the `popover` attribute (all current browsers, since 2024).
 
@@ -92,9 +92,15 @@ warns when a chosen style does that.
 A site with its own way of building images can do so in the template, see
 [docs/theming.md](docs/theming.md).
 
+## Uninstalling
+
+Delete the hotspot images and the "Hotspot image" media type first, as Drupal
+asks for any module that provides a field type. The block and paragraph types
+the module created are removed with it.
+
 ## Changing the look
 
-- **Adjust** colours and sizes with CSS custom properties.
+- **Adjust** colors and sizes with CSS custom properties.
 - **Replace** the look by switching the module's look files off in your theme.
 - **Change the markup** by overriding the template, also per media type and
   view mode.
@@ -109,6 +115,8 @@ A site with its own way of building images can do so in the template, see
   returns to the pin.
 - Zoom and full screen are buttons too. Zooming is never the only way to read
   a pin's text.
+- Zoomed in, the arrow keys move the image, and a pin that gets keyboard
+  focus is moved into view.
 - The "List of hotspots" formatter renders the pins as plain text, as a text
   alternative or for search indexing.
 

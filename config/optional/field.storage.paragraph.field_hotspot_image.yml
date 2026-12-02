@@ -4,7 +4,9 @@ dependencies:
   module:
     - paragraphs
     - media
-    - media_hotspots
+  enforced:
+    module:
+      - media_hotspots
 id: paragraph.field_hotspot_image
 field_name: field_hotspot_image
 entity_type: paragraph

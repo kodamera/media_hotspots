@@ -6,8 +6,8 @@
   <!-- Include all rules in the Drupal ruleset. -->
   <rule ref="Drupal"/>
 
-  <!-- Include all rules in the DrupalPractice ruleset. Uncomment if required -->
-  <!-- <rule ref="DrupalPractice"/> -->
+  <!-- Include all rules in the DrupalPractice ruleset. -->
+  <rule ref="DrupalPractice"/>
 
   <!-- Keep the extensions in alphabetic order like Core. -->
   <arg name="extensions" value="engine,inc,info,install,module,php,profile,test,theme,yml"/>

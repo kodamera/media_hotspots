@@ -18,7 +18,7 @@ so it stays generic: nothing site-specific, no opinionated styling.
 - Scripts and `css/*.css` component files select on `data-media-hotspots-*`
   attributes. Only `css/*.theme.css` selects on classes.
 - A rule goes in a component file only if the feature breaks without it.
-  Colours, sizes and spacing go in the theme file, as custom properties when
+  Colors, sizes and spacing go in the theme file, as custom properties when
   a theme is likely to change them.
 - Renaming or removing an attribute, state class or custom property breaks
   existing themes. Add instead, and update the tables in `docs/theming.md` in
@@ -41,7 +41,7 @@ A change to a script, the template or CSS is also checked in a browser, with
 the list under "Checking in a browser" in `docs/development.md`. Say so
 plainly when that was not done.
 
-User-visible behaviour is documented in `README.md`, theming surface in
+User-visible behavior is documented in `README.md`, theming surface in
 `docs/theming.md`, structure and reasons in `docs/architecture.md`.
 
 ## Gotchas

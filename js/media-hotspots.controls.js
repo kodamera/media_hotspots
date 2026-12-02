@@ -12,6 +12,8 @@
  * - Ctrl + wheel, which is also how a trackpad pinch arrives, zooms around
  *   the pointer. A plain wheel still scrolls the page.
  * - Once zoomed, a drag moves the image and a two-finger pinch zooms it.
+ * - Once zoomed, the arrow keys move the image too, and a pin reached with
+ *   Tab is moved into view.
  * - Escape, and entering or leaving full screen, go back to normal size.
  */
 
@@ -21,6 +23,10 @@
   const BUTTON_STEP = 1;
   // Pixels a pointer must move before it counts as a drag and not a click.
   const DRAG_THRESHOLD = 3;
+  // Share of the visible image an arrow key moves a zoomed image.
+  const KEY_STEP = 0.15;
+  // Pixels kept between a focused pin and the edge of the visible image.
+  const FOCUS_MARGIN = 32;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -86,8 +92,15 @@
       if (scale > MIN_SCALE) {
         loadZoomImage();
       }
+      // A disabled button drops keyboard focus, so hand it to the other one.
+      const active = document.activeElement;
       zoomIn.disabled = scale >= MAX_SCALE;
       zoomOut.disabled = scale <= MIN_SCALE;
+      if (active === zoomIn && zoomIn.disabled) {
+        zoomOut.focus();
+      } else if (active === zoomOut && zoomOut.disabled) {
+        zoomIn.focus();
+      }
       // An open panel would be left behind when its pin moves.
       closePanels();
     }
@@ -255,6 +268,57 @@
       },
       true,
     );
+
+    // Everything a drag does can be done from the keyboard: with focus on a
+    // button or pin of a zoomed image, the arrow keys move it.
+    root.addEventListener('keydown', (event) => {
+      const directions = {
+        ArrowLeft: [1, 0],
+        ArrowRight: [-1, 0],
+        ArrowUp: [0, 1],
+        ArrowDown: [0, -1],
+      };
+      const direction = directions[event.key];
+      if (
+        !direction ||
+        scale === MIN_SCALE ||
+        event.target.closest('[data-media-hotspots-panel]')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const viewport = root.querySelector('[data-media-hotspots-viewport]');
+      x += direction[0] * viewport.offsetWidth * KEY_STEP;
+      y += direction[1] * viewport.offsetHeight * KEY_STEP;
+      apply();
+    });
+
+    // A pin reached with Tab may be outside the visible part of a zoomed
+    // image. Move the image so the pin can be seen. Not for a pin focused by
+    // a click, which is visible already and must not move under the pointer.
+    stage.addEventListener('focusin', (event) => {
+      const pin = event.target.closest('[data-media-hotspots-pin]');
+      if (!pin || scale === MIN_SCALE || !pin.matches(':focus-visible')) {
+        return;
+      }
+      const visible = root
+        .querySelector('[data-media-hotspots-viewport]')
+        .getBoundingClientRect();
+      const box = pin.getBoundingClientRect();
+      const centerX = box.left + box.width / 2;
+      const centerY = box.top + box.height / 2;
+      const dx =
+        Math.max(0, visible.left + FOCUS_MARGIN - centerX) -
+        Math.max(0, centerX - (visible.right - FOCUS_MARGIN));
+      const dy =
+        Math.max(0, visible.top + FOCUS_MARGIN - centerY) -
+        Math.max(0, centerY - (visible.bottom - FOCUS_MARGIN));
+      if (dx || dy) {
+        x += dx;
+        y += dy;
+        apply();
+      }
+    });
 
     // On the document, since focus is rarely inside the image after a drag.
     document.addEventListener('keydown', (event) => {

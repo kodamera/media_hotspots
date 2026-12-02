@@ -1,0 +1,6 @@
+ddev
+hotspot
+hotspots
+kodamera
+trackpad
+zoomable

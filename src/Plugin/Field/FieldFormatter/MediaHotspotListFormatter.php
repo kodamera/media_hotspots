@@ -29,7 +29,7 @@ class MediaHotspotListFormatter extends FormatterBase {
     /** @var \Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem $item */
     foreach ($items as $item) {
       $list[] = [
-        'title' => ['#plain_text' => $item->title, '#prefix' => '<strong>', '#suffix' => '</strong>'],
+        'title' => ['#type' => 'html_tag', '#tag' => 'strong', '#value' => $item->title],
         'body' => [
           '#type' => 'processed_text',
           '#text' => $item->body ?? '',

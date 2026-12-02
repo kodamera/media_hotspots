@@ -13,6 +13,7 @@ obvious from the code.
 | Formatter `media_hotspot_list` | `src/Plugin/Field/FieldFormatter/MediaHotspotListFormatter.php` | Renders the pins as a plain list, as a text alternative. |
 | Widget `media_hotspot_default` | `src/Plugin/Field/FieldWidget/MediaHotspotDefaultWidget.php` | Plain form fields per pin. Works without JavaScript. |
 | Widget `media_hotspot_editor` | `src/Plugin/Field/FieldWidget/MediaHotspotEditorWidget.php` | The same fields with the image on top to click and drag on. |
+| Hooks | `src/Hook/MediaHotspotsHooks.php` | Help, the theme hook and its suggestions, the media library widget preview. There is no `.module` file. |
 | Template `media_hotspots` | `templates/media-hotspots.html.twig` | All front-end markup. |
 | Front-end scripts | `js/media-hotspots.js`, `js/media-hotspots.controls.js` | Placing panels, and zoom plus full screen. |
 | Editor script | `js/media-hotspots.editor.js` | The visual editor in the media form. |
@@ -130,7 +131,7 @@ elements, no panels, no buttons.
 | --- | --- | --- |
 | CKEditor 5 | Route `media.filter.preview` is in `PREVIEW_ROUTES`. | `media_hotspots.ckeditor5.yml` loads the `ckeditor` library when media embedding is on. |
 | Gutenberg | Routes `gutenberg.media.render` and `gutenberg.entity.render` are in `PREVIEW_ROUTES`. | `media_hotspots.gutenberg.yml` lists a library under `libraries-edit`, which Gutenberg also injects into its editor iframe. |
-| Media library widget | `hook_field_widget_single_element_media_library_widget_form_alter()` renders the selection with `interactive` false. | The `widget` library, attached by the same hook. |
+| Media library widget | `MediaHotspotsHooks::mediaLibraryWidgetFormAlter()` renders the selection with `interactive` false. | The `widget` library, attached by the same hook. |
 
 ## Optional integrations
 
@@ -140,10 +141,16 @@ Drupal installs when the modules it depends on are present, or a discovery
 file the other module reads (`*.ckeditor5.yml`, `*.gutenberg.yml`). Keep it
 that way: a new integration must not add a hard dependency.
 
+Optional config that does not use a plugin of this module, such as a block
+type, has an enforced dependency on it. Without one it stays behind on
+uninstall.
+
 ## Tests
 
 `tests/src/Kernel/HotspotImageRenderTest.php` covers the default media type,
 rendering, validation, static previews per route, the formatter settings,
-image styles and responsive image styles, and the media library widget. Front-end behaviour (zoom, drag, full screen, the
+image styles and responsive image styles, and the media library widget.
+`UninstallTest.php` checks that uninstalling leaves no config behind, with the
+optional block type installed. Front-end behavior (zoom, drag, full screen, the
 visual editor) has no automated tests and is checked in a browser, see
 [development.md](development.md).

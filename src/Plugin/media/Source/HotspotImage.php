@@ -14,7 +14,7 @@ use Drupal\media\Plugin\media\Source\Image;
  * The image itself behaves exactly like core's image source: it is the source
  * field, it provides the thumbnail and its metadata. The hotspots live in a
  * separate "media_hotspot" field on the same media type. Having a dedicated
- * source lets code recognise hotspot media without relying on a bundle name.
+ * source lets code recognize hotspot media without relying on a bundle name.
  */
 #[MediaSource(
   id: "hotspot_image",

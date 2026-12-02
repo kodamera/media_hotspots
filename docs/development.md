@@ -30,6 +30,9 @@ Run all five before committing. All must pass.
 | `ddev eslint` | JavaScript, with core's rules and Prettier. `--fix` fixes what it can. Warnings are accepted, errors are not. |
 | `ddev stylelint` | CSS, with core's rules. `--fix` fixes what it can. |
 
+drupal.org's CI also spell-checks with cspell, in US English. Words it should
+accept go in `.cspell-project-words.txt`, one per line.
+
 `eslint` and `stylelint` need core's JavaScript dependencies, once per site:
 
     ddev exec "cd web/core && yarn install"
@@ -75,6 +78,8 @@ On an interactive image:
 - Zoomed in: dragging moves the image, pins keep their size, a pin still
   opens its panel, and the drag does not open one.
 - Escape closes an open panel first, then resets the zoom.
+- Zoomed in, with the keyboard: the arrow keys move the image, and tabbing to
+  a pin outside the visible part moves it into view.
 - With "Image when zoomed" set: the image gets sharper shortly after the
   first zoom, without a blank moment, and pins stay on their spots.
 - Full screen fits the whole image, the buttons stay visible below it, and
@@ -125,7 +130,7 @@ contract: themes override the template and rely on it.
 ## Coding conventions
 
 - PHP: Drupal coding standards, `declare(strict_types=1)`, PHP attributes for
-  plugins.
+  plugins, hooks as methods with `#[Hook]` in `src/Hook`, services injected.
 - JavaScript: plain scripts with `Drupal.behaviors` and `once`, no build
   step, no dependencies beyond core.
 - CSS: plain CSS, no build step. Properties in core's stylelint order.

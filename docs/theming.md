@@ -18,7 +18,7 @@ Each library keeps what is needed to work apart from the default look.
 | File | Library group | What it does |
 | --- | --- | --- |
 | `css/media-hotspots.css` | component | Places pins on the image and panels next to pins. |
-| `css/media-hotspots.theme.css` | theme | Colours, sizes, shadows of pins and panels. |
+| `css/media-hotspots.theme.css` | theme | Colors, sizes, shadows of pins and panels. |
 | `css/media-hotspots.controls.css` | component | Clipping, dragging and full screen layout for zoom. |
 | `css/media-hotspots.controls.theme.css` | theme | The row of zoom and full screen buttons. |
 
@@ -57,7 +57,7 @@ Set custom properties on `.media-hotspots` or any ancestor.
 ## 2. Replace the look
 
 Switch the theme files off in your theme's `.info.yml`. The pins still sit in
-the right place and zoom still works, but nothing has a colour or a size until
+the right place and zoom still works, but nothing has a color or a size until
 you style it.
 
     libraries-override:
@@ -122,7 +122,7 @@ following, so keep them.
 | `data-media-hotspots-stage` | Element holding the image and pins | What zooming scales and moves. Pins are placed relative to it. |
 | `data-media-hotspots-pin` | Each pin | Placing it, and telling a pin from the image when clicking. |
 | `style="--media-hotspots-x: …; --media-hotspots-y: …"` | Each pin | Its position, in percent of the image. |
-| `popovertarget="ID"` | Each pin button | Opening its panel. Native browser behaviour. |
+| `popovertarget="ID"` | Each pin button | Opening its panel. Native browser behavior. |
 | `data-media-hotspots-panel`, `popover`, `id="ID"` | Each panel | Being opened by its pin and placed next to it. |
 | `aria-labelledby` pointing at the title's `id` | Each panel | The panel's accessible name. |
 | `data-media-hotspots-controls`, `hidden` | Element around the buttons | Shown by the script once it runs. Must be a direct child of the wrapper. |

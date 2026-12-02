@@ -4,7 +4,9 @@ dependencies:
   module:
     - block_content
     - media
-    - media_hotspots
+  enforced:
+    module:
+      - media_hotspots
 id: block_content.field_hotspot_image
 field_name: field_hotspot_image
 entity_type: block_content

@@ -11,6 +11,7 @@ use Drupal\image\Entity\ImageStyle;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use Drupal\media_hotspots\Hook\MediaHotspotsHooks;
 use Drupal\media_hotspots\Plugin\Field\FieldFormatter\MediaHotspotsImageFormatter;
 use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
 use Drupal\responsive_image\Entity\ResponsiveImageStyle;
@@ -167,7 +168,7 @@ class HotspotImageRenderTest extends KernelTestBase {
     $this->assertStringContainsString('--media-hotspots-ratio: 0.88', (string) $this->cssSelect('.media-hotspots')[0]['style']);
 
     // A theme can override the template per media type and view mode.
-    $suggestions = media_hotspots_theme_suggestions_media_hotspots([
+    $suggestions = $this->container->get(MediaHotspotsHooks::class)->themeSuggestions([
       'bundle' => 'hotspot_image',
       'view_mode' => 'media_library',
     ]);
@@ -336,7 +337,7 @@ class HotspotImageRenderTest extends KernelTestBase {
 
     // A widget with nothing selected is left alone.
     $empty = ['#type' => 'container'];
-    media_hotspots_field_widget_single_element_media_library_widget_form_alter($empty, new FormState(), []);
+    $this->container->get(MediaHotspotsHooks::class)->mediaLibraryWidgetFormAlter($empty, new FormState(), []);
     $this->assertSame(['#type' => 'container'], $empty);
 
     $element = [
@@ -347,7 +348,7 @@ class HotspotImageRenderTest extends KernelTestBase {
         ],
       ],
     ];
-    media_hotspots_field_widget_single_element_media_library_widget_form_alter($element, new FormState(), []);
+    $this->container->get(MediaHotspotsHooks::class)->mediaLibraryWidgetFormAlter($element, new FormState(), []);
 
     $this->assertContains('media-hotspots-selection', $element['selection'][0]['#attributes']['class']);
     $this->assertArrayHasKey('edit_link', $element['selection'][0]);
