@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\file\Entity\File;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
 use Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem;
@@ -30,6 +31,7 @@ class HotspotFieldTest extends KernelTestBase {
     'file',
     'filter',
     'image',
+    'language',
     'media',
     'media_hotspots',
     'system',
@@ -214,6 +216,43 @@ class HotspotFieldTest extends KernelTestBase {
     }
     $this->assertSame('Second', $loaded[1]->title);
     $this->assertFalse($loaded[1]->isEmpty());
+  }
+
+  /**
+   * A translation has its own titles and texts, shown in its language.
+   */
+  public function testTranslation(): void {
+    $this->installConfig(['language']);
+    ConfigurableLanguage::createFromLangcode('sv')->save();
+
+    $media = $this->createHotspotImage([
+      ['x' => 10, 'y' => 20, 'title' => 'Stage', 'body' => 'Main stage.', 'format' => 'plain_text'],
+    ]);
+    $media->save();
+    $media->addTranslation('sv', [
+      'name' => 'Karta',
+      'field_media_hotspot_image' => $media->get('field_media_hotspot_image')->getValue(),
+      'field_hotspots' => [
+        ['x' => 10, 'y' => 20, 'title' => 'Scen', 'body' => 'Stora scenen.', 'format' => 'plain_text'],
+      ],
+    ])->save();
+
+    $storage = $this->container->get('entity_type.manager')->getStorage('media');
+    $storage->resetCache();
+    $media = $storage->load($media->id());
+    $this->assertSame('Stage', $media->get('field_hotspots')->title);
+    $this->assertSame('Scen', $media->getTranslation('sv')->get('field_hotspots')->title);
+
+    $view_builder = $this->container->get('entity_type.manager')->getViewBuilder('media');
+    $build = $view_builder->view($media, 'full', 'sv');
+    $this->render($build);
+    $this->assertStringContainsString('Stora scenen.', $this->getRawContent());
+    $this->assertStringNotContainsString('Main stage.', $this->getRawContent());
+
+    $build = $view_builder->view($media, 'full', 'en');
+    $this->render($build);
+    $this->assertStringContainsString('Main stage.', $this->getRawContent());
+    $this->assertStringNotContainsString('Stora scenen.', $this->getRawContent());
   }
 
 }

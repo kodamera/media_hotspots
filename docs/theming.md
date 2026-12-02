@@ -40,7 +40,7 @@ Set custom properties on `.media-hotspots` or any ancestor.
 
 | Property | Default | Styles |
 | --- | --- | --- |
-| `--media-hotspots-pin-size` | `clamp(1.25rem, 5%, 2rem)` | Pin diameter. The percentage is of the image width. |
+| `--media-hotspots-pin-size` | `clamp(1.5rem, 5%, 2rem)` | Pin diameter. The percentage is of the image width. Keep it at 24 pixels or more, the smallest target WCAG 2.2 accepts. |
 | `--media-hotspots-pin-bg` | `#1d4ed8` | Pin background. |
 | `--media-hotspots-pin-color` | `#fff` | Pin number. |
 | `--media-hotspots-pin-border` | `#fff` | Pin border. |
@@ -142,7 +142,8 @@ following, so keep them.
 | `data-media-hotspots-zoom="in"` and `"out"` | Zoom buttons | Zooming. Both are needed if either is there. |
 | `data-media-hotspots-fullscreen` | Full screen button | Full screen. Its first `<span>` gets the label "Full screen" or "Exit full screen". |
 
-Free to change: every class, the heading level of the panel title, the icons,
+Free to change: every class, the element of the panel title (make it a heading
+if you know which level fits your pages), the icons,
 the close button, the order of the elements inside a panel, and anything you
 add.
 

@@ -1,7 +1,7 @@
 name: 'Media Hotspots'
 type: module
 description: 'Reusable images with interactive hotspots, as a media type.'
-core_version_requirement: ^11.1
+core_version_requirement: ^11.3
 package: Media
 dependencies:
   - drupal:media

@@ -118,6 +118,26 @@ class HotspotImageTest extends WebDriverTestBase {
   }
 
   /**
+   * The same image twice on a page: each pin opens its own copy's panel.
+   *
+   * Render cache repeats the ids, which the script then makes unique.
+   */
+  public function testSameImageTwice(): void {
+    $this->drupalGet($this->media->toUrl());
+    // What a second, cached copy of the same media looks like.
+    $this->js('const root = document.querySelector("[data-media-hotspots]"); const copy = document.createElement("div"); copy.innerHTML = root.outerHTML.replace(/ data-once="[^"]*"/g, "").replace(/--[a-z0-9]{6}(?=["-])/g, ""); document.body.append(copy); const before = copy.querySelector("[data-media-hotspots-panel]").id; Drupal.attachBehaviors(copy); window.copyRoot = copy; window.idBefore = before;');
+
+    $this->assertSame(4, $this->js('return document.querySelectorAll("[data-media-hotspots-panel]").length;'));
+    $this->assertSame(4, $this->js('return new Set([...document.querySelectorAll("[data-media-hotspots-panel]")].map((p) => p.id)).size;'));
+
+    // A pin in the copy opens the panel inside the copy, with a title that
+    // still names it.
+    $this->js('window.copyRoot.querySelector("button[data-media-hotspots-pin]").click();');
+    $this->assertJsCondition('document.querySelector("[data-media-hotspots-panel]:popover-open.is-positioned") !== null');
+    $this->assertTrue($this->js('const p = document.querySelector("[data-media-hotspots-panel]:popover-open"); return window.copyRoot.contains(p) && document.getElementById(p.getAttribute("aria-labelledby")).textContent.trim() === "Main entrance";'));
+  }
+
+  /**
    * Zoom buttons scale the image, arrow keys move it and Escape resets it.
    */
   public function testZoomAndKeyboard(): void {

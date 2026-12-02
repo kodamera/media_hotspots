@@ -88,7 +88,9 @@
           <span aria-hidden="true">&times;</span>
           <span class="visually-hidden">{{ 'Close'|t }}</span>
         </button>
-        <h3 id="{{ pin.id }}-title" class="media-hotspots__title">{{ pin.title }}</h3>
+        {# Not a heading: the template cannot know which level fits the page
+           around it. The panel is named by it through aria-labelledby. #}
+        <p id="{{ pin.id }}-title" class="media-hotspots__title">{{ pin.title }}</p>
         {% if pin.body %}
           <div class="media-hotspots__body">{{ pin.body }}</div>
         {% endif %}

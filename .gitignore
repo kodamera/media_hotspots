@@ -9,3 +9,4 @@ node_modules/
 /recipes/
 /.prettierrc.json
 /.prettierignore
+.ddev/.env.web

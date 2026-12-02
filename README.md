@@ -16,7 +16,7 @@ Gutenberg, Layout Builder, Paragraphs and any media reference field.
 
 ## Requirements
 
-- Drupal 11.1 or later.
+- Drupal 11.3 or later.
 - The core Media, Image and Filter modules.
 - A browser with the `popover` attribute (all current browsers, since 2024).
 
@@ -123,7 +123,8 @@ the module created are removed with it.
 - Every pin is a button with its title as accessible name, reachable and
   operable by keyboard.
 - Panels use the native `popover` attribute: Escape closes them and focus
-  returns to the pin.
+  returns to the pin. A panel is named by its title and always stays inside
+  the screen.
 - Zoom and full screen are buttons too. Zooming is never the only way to read
   a pin's text.
 - Zoomed in, the arrow keys move the image, and a pin that gets keyboard

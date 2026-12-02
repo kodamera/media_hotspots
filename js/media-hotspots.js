@@ -68,6 +68,8 @@
     if (top + panelBox.height > viewportHeight - GAP && roomAbove >= GAP) {
       top = roomAbove;
     }
+    // Too tall for either side: keep it on screen, over the pin if need be.
+    top = Math.min(top, viewportHeight - panelBox.height - GAP);
     top = Math.max(GAP, top);
 
     panel.style.left = `${left}px`;

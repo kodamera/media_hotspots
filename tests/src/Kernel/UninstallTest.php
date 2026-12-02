@@ -60,7 +60,7 @@ class UninstallTest extends KernelTestBase {
       ->getStorage('media_type')
       ->load('hotspot_image')
       ->delete();
-    // FieldPurger replaces this in 11.4, the module supports 11.1.
+    // FieldPurger replaces this in 11.4, the module supports 11.3.
     // @phpstan-ignore function.deprecated
     field_purge_batch(50);
     $this->assertSame([], $installer->validateUninstall(['media_hotspots']));
