@@ -47,7 +47,11 @@ needed.
    the pin by it. Text, link and link text are optional.
 5. Save.
 
-![The media form: the image with six numbered pins, one selected, and the fields of that hotspot below it.](docs/images/editor.png)
+![The media form: a click on the image adds hotspot 7, its title is typed in the fields below, and the pin is dragged to a new spot.](docs/images/editor.gif)
+
+Each hotspot has its own fields under the image:
+
+![The fields of one hotspot: title, text, link, link text, variant and the closed "Exact position" section.](docs/images/editor-fields.png)
 
 ## Kinds of hotspots
 
