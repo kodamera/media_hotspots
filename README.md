@@ -12,6 +12,8 @@ Gutenberg, Layout Builder, Paragraphs and any media reference field.
 - The look is neutral and easy to replace. Templates and CSS can be overridden
   whatever your front-end setup is.
 
+![A site plan with numbered pins. A pin opens a panel with a title, text and a link, then the image is zoomed in and dragged.](docs/images/demo.gif)
+
 **Status:** early development, not ready for production.
 
 ## Requirements
@@ -44,6 +46,8 @@ needed.
 4. Give each hotspot a title. It is required, since screen readers announce
    the pin by it. Text, link and link text are optional.
 5. Save.
+
+![The media form: the image with six numbered pins, one selected, and the fields of that hotspot below it.](docs/images/editor.png)
 
 ## Kinds of hotspots
 
