@@ -24,7 +24,7 @@ Run all five before committing. All must pass.
 
 | Command | Checks |
 | --- | --- |
-| `ddev phpunit` | Kernel tests. |
+| `ddev phpunit` | Kernel tests, and browser tests of panels, zoom, keyboard and the visual editor. `ddev phpunit tests/src/Kernel` runs only the fast ones. |
 | `ddev phpcs` | PHP and YAML coding standards. `ddev phpcbf` fixes what it can. |
 | `ddev phpstan` | Static analysis. |
 | `ddev eslint` | JavaScript, with core's rules and Prettier. `--fix` fixes what it can. Warnings are accepted, errors are not. |
@@ -61,6 +61,15 @@ The last two lines are explained in the next section.
   rendering builds URLs from the route. Render the element with
   `renderer->renderRoot()` and `setRawContent()`, as `testEditorPreview()`
   does.
+- **Browser tests need a current Chromium.** The Selenium add-on release that
+  fits older DDEV versions ships Chrome 101, which has no `popover`.
+  `.ddev/docker-compose.selenium-chrome_extras.yaml` swaps the image and
+  `.ddev/config.zz-webdriver.yaml` switches the tests to W3C WebDriver.
+- **Native key presses in a browser test** go through the focused element:
+  see `pressKeys()` in `HotspotImageTest`. Mink's own key methods send
+  synthetic events, which do not close a popover or move focus.
+- **`#value` of an `html_tag` element is filtered, not escaped.** Plain text
+  goes in a child with `#plain_text`.
 - **Full screen fails silently in an automated browser that is not in front.**
   Bring the page to the front before clicking the button.
 - **Clear the cache after changing a template, a library or CSS**:
@@ -68,8 +77,10 @@ The last two lines are explained in the next section.
 
 ## Checking in a browser
 
-There are no automated front-end tests, so check by hand, or with a browser
-automation tool, after changing a script, the template or the CSS.
+`tests/src/FunctionalJavascript` covers the basics in a headless Chromium.
+What it cannot see, such as looks, dragging, pinch and full screen, is checked
+by hand, or with a browser automation tool, after changing a script, the
+template or the CSS.
 
 On an interactive image:
 

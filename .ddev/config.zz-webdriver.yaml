@@ -1,0 +1,5 @@
+# Loaded after config.selenium-standalone-chrome.yaml, which it overrides: the
+# current Chromium in docker-compose.selenium-chrome_extras.yaml only speaks
+# the W3C WebDriver protocol.
+web_environment:
+  - MINK_DRIVER_ARGS_WEBDRIVER=[\"chrome\", {\"browserName\":\"chrome\",\"goog:chromeOptions\":{\"w3c\":true,\"args\":[\"--disable-gpu\",\"--headless=new\",\"--no-sandbox\",\"--disable-dev-shm-usage\",\"--window-size=1280,1000\"]}}, \"http://selenium-chrome:4444/wd/hub\"]

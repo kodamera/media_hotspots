@@ -1,0 +1,7 @@
+# The add-on release that fits this DDEV version ships Chrome 101, which has
+# no popover support. Use a current Chromium instead.
+services:
+  selenium-chrome:
+    image: selenium/standalone-chromium:latest
+    external_links:
+      - "ddev-router:${DDEV_PROJECT}.${DDEV_TLD}"

@@ -151,10 +151,13 @@ uninstall.
 
 ## Tests
 
-`tests/src/Kernel/HotspotImageRenderTest.php` covers the default media type,
-rendering, validation, static previews per route, the formatter settings,
-image styles and responsive image styles, and the media library widget.
-`UninstallTest.php` checks that uninstalling leaves no config behind, with the
-optional block type installed. Front-end behavior (zoom, drag, full screen, the
-visual editor) has no automated tests and is checked in a browser, see
-[development.md](development.md).
+| Test | Covers |
+| --- | --- |
+| `Kernel/HotspotImageRenderTest` | The default media type, rendering, static previews per route, formatter settings, image styles, responsive image styles, the media library widget. |
+| `Kernel/HotspotFieldTest` | What a hotspot accepts, that every value is escaped on output, the variants setting, the list formatter, storage. |
+| `Kernel/OptionalConfigTest` | Integrations appear when their modules are installed after this one. |
+| `Kernel/UninstallTest` | Uninstalling leaves no config behind. |
+| `FunctionalJavascript/HotspotImageTest` | In a browser: panels, zoom, keyboard, and the visual editor from click to save. |
+
+Looks, dragging, pinch and full screen have no automated tests and are checked
+in a browser, see [development.md](development.md).
