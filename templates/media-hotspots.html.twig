@@ -13,30 +13,74 @@
  *   - body: Rendered text, or empty.
  *   - link: Rendered "Read more" link, or empty.
  * - interactive: Whether pins open a panel. When false, pins are only drawn.
+ * - zoom: Whether to show zoom buttons.
+ * - fullscreen: Whether to show a full screen button.
+ * - ratio: The image's width divided by its height, or empty when unknown.
+ * - zoom_src: URL of a larger image to load when zooming, or empty.
+ * - media: The media entity.
+ * - file: The image file entity. With media, for a template that builds the
+ *   image itself instead of printing the image variable.
+ * - bundle: The media type.
+ * - view_mode: The view mode the image is shown in.
  * - attributes: HTML attributes for the wrapper.
+ *
+ * Overriding this template: the classes are only for styling and can be
+ * changed or removed freely. The scripts and the CSS that places the pins use
+ * the data-media-hotspots-* attributes, the popover attributes and the two
+ * custom properties in each pin's style, so keep those.
  *
  * Panels use the native popover attribute, so they open, close on Escape and
  * close when clicking outside without JavaScript. The script only places an
  * open panel next to its pin.
  */
 #}
-<div{{ attributes.addClass('media-hotspots', interactive ? 'media-hotspots--interactive' : 'media-hotspots--static') }}>
-  <div class="media-hotspots__stage">
-    {{ image }}
-    {% for pin in pins %}
-      {% if interactive %}
-        <button type="button" class="media-hotspots__pin" style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" popovertarget="{{ pin.id }}">
-          <span aria-hidden="true">{{ pin.number }}</span>
-          <span class="visually-hidden">{{ pin.title }}</span>
-        </button>
-      {% else %}
-        <span class="media-hotspots__pin" style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" aria-hidden="true">{{ pin.number }}</span>
-      {% endif %}
-    {% endfor %}
+{%
+  set classes = [
+    'media-hotspots',
+    interactive ? 'media-hotspots--interactive' : 'media-hotspots--static',
+  ]
+%}
+<div{{ attributes.addClass(classes).setAttribute('data-media-hotspots', interactive ? 'interactive' : 'static') }}{% if zoom %} data-media-hotspots-zoomable{% endif %}{% if zoom_src %} data-media-hotspots-zoom-src="{{ zoom_src }}"{% endif %}{% if ratio %} style="--media-hotspots-ratio: {{ ratio }};"{% endif %}>
+  {# The viewport clips the stage, which is what zooming scales and moves. #}
+  <div class="media-hotspots__viewport" data-media-hotspots-viewport>
+    <div class="media-hotspots__stage" data-media-hotspots-stage>
+      {{ image }}
+      {% for pin in pins %}
+        {% if interactive %}
+          <button type="button" class="media-hotspots__pin" data-media-hotspots-pin style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" popovertarget="{{ pin.id }}">
+            <span aria-hidden="true">{{ pin.number }}</span>
+            <span class="visually-hidden">{{ pin.title }}</span>
+          </button>
+        {% else %}
+          <span class="media-hotspots__pin" data-media-hotspots-pin style="--media-hotspots-x: {{ pin.x }}%; --media-hotspots-y: {{ pin.y }}%;" aria-hidden="true">{{ pin.number }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
   </div>
+  {% if zoom or fullscreen %}
+    {# Hidden until the script is running, since the buttons need it. #}
+    <div class="media-hotspots__controls" data-media-hotspots-controls hidden>
+      {% if zoom %}
+        <button type="button" class="media-hotspots__control" data-media-hotspots-zoom="out" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/></svg>
+          <span class="visually-hidden">{{ 'Zoom out'|t }}</span>
+        </button>
+        <button type="button" class="media-hotspots__control" data-media-hotspots-zoom="in">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></svg>
+          <span class="visually-hidden">{{ 'Zoom in'|t }}</span>
+        </button>
+      {% endif %}
+      {% if fullscreen %}
+        <button type="button" class="media-hotspots__control" data-media-hotspots-fullscreen aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg>
+          <span class="visually-hidden">{{ 'Full screen'|t }}</span>
+        </button>
+      {% endif %}
+    </div>
+  {% endif %}
   {% if interactive %}
     {% for pin in pins %}
-      <div id="{{ pin.id }}" class="media-hotspots__panel" popover aria-labelledby="{{ pin.id }}-title">
+      <div id="{{ pin.id }}" class="media-hotspots__panel" data-media-hotspots-panel popover aria-labelledby="{{ pin.id }}-title">
         <button type="button" class="media-hotspots__close" popovertarget="{{ pin.id }}" popovertargetaction="hide">
           <span aria-hidden="true">&times;</span>
           <span class="visually-hidden">{{ 'Close'|t }}</span>

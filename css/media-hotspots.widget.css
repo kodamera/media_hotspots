@@ -9,8 +9,8 @@
 }
 
 .media-hotspots-selection .media-hotspots {
-  border-radius: 2px;
   overflow: hidden;
+  border-radius: 2px;
 }
 
 .media-hotspots-selection__label {

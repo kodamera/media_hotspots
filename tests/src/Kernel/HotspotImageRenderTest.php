@@ -7,12 +7,21 @@ namespace Drupal\Tests\media_hotspots\Kernel;
 use Drupal\Core\File\FileExists;
 use Drupal\Core\Form\FormState;
 use Drupal\file\Entity\File;
+use Drupal\image\Entity\ImageStyle;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
+use Drupal\media_hotspots\Plugin\Field\FieldFormatter\MediaHotspotsImageFormatter;
 use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
+use Drupal\responsive_image\Entity\ResponsiveImageStyle;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\Core\Routing\RouteObjectInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\Route;
 
 /**
  * Tests the default hotspot image media type and how it renders.
@@ -28,12 +37,14 @@ class HotspotImageRenderTest extends KernelTestBase {
    * {@inheritdoc}
    */
   protected static $modules = [
+    'breakpoint',
     'field',
     'file',
     'filter',
     'image',
     'media',
     'media_hotspots',
+    'responsive_image',
     'system',
     'text',
     'user',
@@ -96,6 +107,209 @@ class HotspotImageRenderTest extends KernelTestBase {
     // Only the safe link renders.
     $this->assertCount(1, $this->cssSelect('a.media-hotspots__link'));
     $this->assertStringNotContainsString('javascript:', $this->getRawContent());
+  }
+
+  /**
+   * Editors preview the image with its pins drawn, but not clickable.
+   */
+  #[DataProvider('providerPreviewRoutes')]
+  public function testEditorPreview(string $route_name): void {
+    $media = $this->createHotspotImage([
+      ['x' => 25, 'y' => 40, 'title' => 'Main entrance', 'body' => 'Open 8–17.', 'format' => 'plain_text'],
+    ]);
+
+    $request = Request::create('/');
+    $request->attributes->set(RouteObjectInterface::ROUTE_NAME, $route_name);
+    $request->attributes->set(RouteObjectInterface::ROUTE_OBJECT, new Route('/'));
+    $request->setSession(new Session(new MockArraySessionStorage()));
+    $this->container->get('request_stack')->push($request);
+
+    $build = $this->container->get('entity_type.manager')
+      ->getViewBuilder('media')
+      ->view($media);
+    // Rendering a whole page would build URLs from the fake route.
+    $this->setRawContent((string) $this->container->get('renderer')->renderRoot($build));
+
+    $this->assertCount(1, $this->cssSelect('span.media-hotspots__pin'));
+    $this->assertCount(0, $this->cssSelect('.media-hotspots__panel'));
+    $this->assertCount(0, $this->cssSelect('[data-media-hotspots-controls]'));
+  }
+
+  /**
+   * Provides the routes editors preview media through.
+   */
+  public static function providerPreviewRoutes(): array {
+    return [
+      'CKEditor 5' => ['media.filter.preview'],
+      'Gutenberg media block' => ['gutenberg.media.render'],
+      'Gutenberg entity block' => ['gutenberg.entity.render'],
+    ];
+  }
+
+  /**
+   * Zoom and full screen buttons follow the formatter settings.
+   */
+  public function testControls(): void {
+    $media = $this->createHotspotImage([
+      ['x' => 25, 'y' => 40, 'title' => 'Main entrance'],
+    ]);
+    $field = $media->get('field_media_hotspot_image');
+    $settings = ['image_style' => '', 'interactive' => TRUE];
+
+    // The default display turns both on.
+    $build = $this->container->get('entity_type.manager')
+      ->getViewBuilder('media')
+      ->view($media);
+    $this->render($build);
+    $this->assertCount(2, $this->cssSelect('[data-media-hotspots-zoom]'));
+    $this->assertCount(1, $this->cssSelect('[data-media-hotspots-fullscreen]'));
+    // The druplicon is 88 by 100 pixels.
+    $this->assertStringContainsString('--media-hotspots-ratio: 0.88', (string) $this->cssSelect('.media-hotspots')[0]['style']);
+
+    // A theme can override the template per media type and view mode.
+    $suggestions = media_hotspots_theme_suggestions_media_hotspots([
+      'bundle' => 'hotspot_image',
+      'view_mode' => 'media_library',
+    ]);
+    $this->assertSame([
+      'media_hotspots__hotspot_image',
+      'media_hotspots__hotspot_image__media_library',
+    ], $suggestions);
+
+    // Off unless asked for.
+    $build = $field->view(['type' => 'media_hotspots', 'settings' => $settings]);
+    $this->render($build);
+    $this->assertCount(0, $this->cssSelect('[data-media-hotspots-controls]'));
+
+    $build = $field->view(['type' => 'media_hotspots', 'settings' => ['zoom' => TRUE] + $settings]);
+    $this->render($build);
+    $this->assertCount(2, $this->cssSelect('[data-media-hotspots-zoom]'));
+    $this->assertCount(0, $this->cssSelect('[data-media-hotspots-fullscreen]'));
+
+    // A static preview never gets controls.
+    $build = $field->view([
+      'type' => 'media_hotspots',
+      'settings' => ['interactive' => FALSE, 'zoom' => TRUE, 'fullscreen' => TRUE] + $settings,
+    ]);
+    $this->render($build);
+    $this->assertCount(0, $this->cssSelect('[data-media-hotspots-controls]'));
+  }
+
+  /**
+   * Image styles work as in core, and cropping ones are warned about.
+   */
+  public function testImageStyles(): void {
+    $this->createImageStyle('hs_scale', 'image_scale', ['width' => 40, 'height' => NULL, 'upscale' => FALSE]);
+    $square = $this->createImageStyle('hs_square', 'image_scale_and_crop', ['width' => 40, 'height' => 40]);
+    $media = $this->createHotspotImage([
+      ['x' => 25, 'y' => 40, 'title' => 'Main entrance'],
+    ]);
+    $field = $media->get('field_media_hotspot_image');
+    $settings = ['interactive' => TRUE, 'zoom' => TRUE];
+
+    $this->assertFalse(MediaHotspotsImageFormatter::changesProportions(ImageStyle::load('hs_scale')));
+    $this->assertTrue(MediaHotspotsImageFormatter::changesProportions($square));
+
+    // A scaling style keeps the proportions of the 88 by 100 pixel image.
+    $build = $field->view(['type' => 'media_hotspots', 'settings' => ['image_style' => 'hs_scale'] + $settings]);
+    $this->render($build);
+    $root = $this->cssSelect('[data-media-hotspots]')[0];
+    $this->assertStringContainsString('/styles/hs_scale/', (string) $this->cssSelect('[data-media-hotspots-stage] img')[0]['src']);
+    $this->assertStringContainsString('--media-hotspots-ratio: 0.8', (string) $root['style']);
+    // No larger image is loaded on zoom unless one is chosen.
+    $this->assertNull($root['data-media-hotspots-zoom-src']);
+
+    // Full screen fits the image as it is shown, here cropped to a square.
+    $build = $field->view([
+      'type' => 'media_hotspots',
+      'settings' => [
+        'image_style' => 'hs_square',
+        'zoom_image_style' => MediaHotspotsImageFormatter::ORIGINAL,
+      ] + $settings,
+    ]);
+    $this->render($build);
+    $root = $this->cssSelect('[data-media-hotspots]')[0];
+    $this->assertStringContainsString('--media-hotspots-ratio: 1;', (string) $root['style']);
+    $this->assertStringEndsWith('/druplicon.png', (string) $root['data-media-hotspots-zoom-src']);
+
+    $build = $field->view([
+      'type' => 'media_hotspots',
+      'settings' => ['zoom_image_style' => 'hs_scale'] + $settings,
+    ]);
+    $this->render($build);
+    $this->assertStringContainsString('/styles/hs_scale/', (string) $this->cssSelect('[data-media-hotspots]')[0]['data-media-hotspots-zoom-src']);
+
+    // The display's summary warns about the cropping style only.
+    $display = $this->container->get('entity_display.repository')
+      ->getViewDisplay('media', 'hotspot_image');
+    $component = $display->getComponent('field_media_hotspot_image');
+    $component['settings']['image_style'] = 'hs_square';
+    $component['settings']['zoom_image_style'] = 'hs_scale';
+    $display->setComponent('field_media_hotspot_image', $component)->save();
+    $summary = implode(' ', array_map('strval', $display->getRenderer('field_media_hotspot_image')->settingsSummary()));
+    $this->assertStringContainsString('"hs_square" changes the proportions', $summary);
+    $this->assertStringNotContainsString('"hs_scale" changes', $summary);
+    // Both styles are dependencies, so removing one updates the display.
+    $dependencies = $display->getDependencies()['config'];
+    $this->assertContains('image.style.hs_square', $dependencies);
+    $this->assertContains('image.style.hs_scale', $dependencies);
+  }
+
+  /**
+   * A responsive image style takes the place of the image style.
+   */
+  public function testResponsiveImageStyle(): void {
+    $this->createImageStyle('hs_scale', 'image_scale', ['width' => 40, 'height' => NULL, 'upscale' => FALSE]);
+    $this->createImageStyle('hs_big', 'image_scale', ['width' => 80, 'height' => NULL, 'upscale' => FALSE]);
+    ResponsiveImageStyle::create([
+      'id' => 'hotspots',
+      'label' => 'Hotspots',
+      'breakpoint_group' => 'responsive_image',
+      'fallback_image_style' => 'hs_scale',
+    ])->addImageStyleMapping('responsive_image.viewport_sizing', '1x', [
+      'image_mapping_type' => 'sizes',
+      'image_mapping' => [
+        'sizes' => '100vw',
+        'sizes_image_styles' => ['hs_scale', 'hs_big'],
+      ],
+    ])->save();
+    $media = $this->createHotspotImage([
+      ['x' => 25, 'y' => 40, 'title' => 'Main entrance'],
+    ]);
+
+    $display = $this->container->get('entity_display.repository')
+      ->getViewDisplay('media', 'hotspot_image');
+    $component = $display->getComponent('field_media_hotspot_image');
+    $component['settings']['responsive_image_style'] = 'hotspots';
+    $display->setComponent('field_media_hotspot_image', $component)->save();
+    $this->assertContains('responsive_image.styles.hotspots', $display->getDependencies()['config']);
+
+    $build = $this->container->get('entity_type.manager')
+      ->getViewBuilder('media')
+      ->view($media);
+    $this->render($build);
+    $image = $this->cssSelect('[data-media-hotspots-stage] img')[0];
+    $this->assertStringContainsString('/styles/hs_big/', (string) $image['srcset']);
+    $this->assertSame('100vw', (string) $image['sizes']);
+    $this->assertCount(1, $this->cssSelect('button[data-media-hotspots-pin]'));
+
+    // Removing the responsive image style falls back to the plain image.
+    ResponsiveImageStyle::load('hotspots')->delete();
+    $display = $this->container->get('entity_display.repository')
+      ->getViewDisplay('media', 'hotspot_image');
+    $component = $display->getComponent('field_media_hotspot_image');
+    $this->assertSame('media_hotspots', $component['type']);
+    $this->assertSame('', $component['settings']['responsive_image_style']);
+  }
+
+  /**
+   * Creates an image style with one effect.
+   */
+  protected function createImageStyle(string $name, string $effect, array $data): ImageStyle {
+    $style = ImageStyle::create(['name' => $name, 'label' => $name]);
+    $style->addImageEffect(['id' => $effect, 'data' => $data]);
+    $style->save();
+    return $style;
   }
 
   /**

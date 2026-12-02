@@ -9,6 +9,7 @@
     },
     "require-dev": {
         "drush/drush": "^13",
-        "drupal/paragraphs": "^1.18"
+        "drupal/paragraphs": "^1.18",
+        "drupal/gutenberg": "^4"
     }
 }

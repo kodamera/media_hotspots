@@ -1,4 +1,6 @@
 /**
+ * @param Drupal
+ * @param once
  * @file
  * Places an open hotspot panel next to its pin.
  *
@@ -19,7 +21,7 @@
    *   The hotspot image wrapper.
    */
   function ensureUniqueIds(root) {
-    root.querySelectorAll('.media-hotspots__panel').forEach((panel) => {
+    root.querySelectorAll('[data-media-hotspots-panel]').forEach((panel) => {
       const { id } = panel;
       if (document.querySelectorAll(`#${CSS.escape(id)}`).length < 2) {
         return;
@@ -28,7 +30,9 @@
       root
         .querySelectorAll(`[popovertarget="${CSS.escape(id)}"]`)
         .forEach((button) => button.setAttribute('popovertarget', newId));
-      const title = panel.querySelector(`#${CSS.escape(id)}-title`);
+      // The panel's title, whatever element and id a template gave it.
+      const titleId = panel.getAttribute('aria-labelledby');
+      const title = titleId && panel.querySelector(`#${CSS.escape(titleId)}`);
       if (title) {
         title.id = `${newId}-title`;
         panel.setAttribute('aria-labelledby', title.id);
@@ -45,7 +49,7 @@
    */
   function place(panel) {
     const pin = document.querySelector(
-      `.media-hotspots__pin[popovertarget="${CSS.escape(panel.id)}"]`,
+      `[data-media-hotspots-pin][popovertarget="${CSS.escape(panel.id)}"]`,
     );
     if (!pin) {
       return;
@@ -72,7 +76,7 @@
 
   function placeOpenPanels() {
     document
-      .querySelectorAll('.media-hotspots__panel.is-positioned')
+      .querySelectorAll('[data-media-hotspots-panel].is-positioned')
       .forEach((panel) => {
         if (panel.matches(':popover-open')) {
           place(panel);
@@ -82,18 +86,22 @@
 
   Drupal.behaviors.mediaHotspots = {
     attach(context) {
-      once('media-hotspots', '.media-hotspots--interactive', context).forEach(
-        (root) => {
-          ensureUniqueIds(root);
-          root.querySelectorAll('.media-hotspots__panel').forEach((panel) => {
+      once(
+        'media-hotspots',
+        '[data-media-hotspots="interactive"]',
+        context,
+      ).forEach((root) => {
+        ensureUniqueIds(root);
+        root
+          .querySelectorAll('[data-media-hotspots-panel]')
+          .forEach((panel) => {
             panel.addEventListener('toggle', (event) => {
               if (event.newState === 'open') {
                 place(panel);
               }
             });
           });
-        },
-      );
+      });
 
       if (once('media-hotspots-viewport', 'html').length) {
         window.addEventListener('resize', placeOpenPanels, { passive: true });

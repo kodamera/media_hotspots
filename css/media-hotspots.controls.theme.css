@@ -1,0 +1,56 @@
+/**
+ * @file
+ * The default look of the zoom and full screen buttons.
+ *
+ * A row below the image, so the buttons never cover a pin. Adjust it with the
+ * custom properties, or switch this file off in your theme. See README.md.
+ */
+
+.media-hotspots {
+  --media-hotspots-control-bg: #1f2937;
+  --media-hotspots-control-color: #fff;
+  --media-hotspots-control-size: 2.5rem;
+  /* The room full screen leaves for the row of buttons. */
+  --media-hotspots-controls-height: calc(var(--media-hotspots-control-size) + 0.5rem);
+}
+
+.media-hotspots:fullscreen {
+  background: #000;
+}
+
+.media-hotspots__controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-block: 0.25rem;
+}
+
+.media-hotspots__control {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--media-hotspots-control-size);
+  height: var(--media-hotspots-control-size);
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--media-hotspots-control-color);
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--media-hotspots-control-bg);
+}
+
+.media-hotspots__control svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.media-hotspots__control:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.media-hotspots__control:focus-visible {
+  outline: 3px solid var(--media-hotspots-focus);
+  outline-offset: 2px;
+}

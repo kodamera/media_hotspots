@@ -7,3 +7,5 @@ node_modules/
 /.editorconfig
 /.gitattributes
 /recipes/
+/.prettierrc.json
+/.prettierignore

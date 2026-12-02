@@ -9,8 +9,35 @@ declare(strict_types=1);
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\Element;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\media\MediaInterface;
 use Drupal\media_hotspots\Plugin\media\Source\HotspotImage;
+
+/**
+ * Implements hook_help().
+ */
+function media_hotspots_help(string $route_name, RouteMatchInterface $route_match): ?array {
+  if ($route_name !== 'help.page.media_hotspots') {
+    return NULL;
+  }
+  return [
+    'about' => [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => t('Media Hotspots provides images with interactive hotspots as a media type. Upload an image once, place pins on it with a title, text and an optional link, and reuse it anywhere media can go.'),
+    ],
+    'usage' => [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => t('Add one under Content, Media, Add media, Hotspot image: click the image to add a hotspot and drag it to move it. Zoom and full screen are settings of the "Image with hotspots" formatter, under Manage display of the media type.'),
+    ],
+    'docs' => [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => t('The README.md and docs folder of the module describe where hotspot images can be placed and how to change their look.'),
+    ],
+  ];
+}
 
 /**
  * Implements hook_theme().
@@ -22,10 +49,37 @@ function media_hotspots_theme(): array {
         'image' => NULL,
         'pins' => [],
         'interactive' => TRUE,
+        'zoom' => FALSE,
+        'fullscreen' => FALSE,
+        'ratio' => NULL,
+        'zoom_src' => NULL,
+        'media' => NULL,
+        'file' => NULL,
+        'bundle' => NULL,
+        'view_mode' => NULL,
         'attributes' => [],
       ],
     ],
   ];
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK().
+ *
+ * Lets a theme override the template per media type and per view mode:
+ * media-hotspots--BUNDLE.html.twig and media-hotspots--BUNDLE--VIEW-MODE.
+ */
+function media_hotspots_theme_suggestions_media_hotspots(array $variables): array {
+  $suggestions = [];
+  $sanitize = fn(string $name): string => strtr($name, '.-', '__');
+  if ($variables['bundle']) {
+    $bundle = $sanitize($variables['bundle']);
+    $suggestions[] = 'media_hotspots__' . $bundle;
+    if ($variables['view_mode']) {
+      $suggestions[] = 'media_hotspots__' . $bundle . '__' . $sanitize($variables['view_mode']);
+    }
+  }
+  return $suggestions;
 }
 
 /**

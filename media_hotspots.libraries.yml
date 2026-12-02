@@ -1,42 +1,65 @@
+# Each library keeps what is needed to work (component) apart from the default
+# look (theme), so a theme can switch the look off with libraries-override and
+# bring its own. See "Theming" in README.md.
 media_hotspots:
   css:
     component:
-      css/media-hotspots.css: {}
+      css/media-hotspots.css: {  }
+    theme:
+      css/media-hotspots.theme.css: {  }
   js:
-    js/media-hotspots.js: {}
+    js/media-hotspots.js: {  }
   dependencies:
     - core/drupal
     - core/once
+
+# Zoom, pan and full screen for an interactive hotspot image.
+controls:
+  css:
+    component:
+      css/media-hotspots.controls.css: {  }
+    theme:
+      css/media-hotspots.controls.theme.css: {  }
+  js:
+    js/media-hotspots.controls.js: {  }
+  dependencies:
+    - core/drupal
+    - core/once
+    - media_hotspots/media_hotspots
 
 # Styles only, for static previews such as CKEditor 5.
 media_hotspots.preview:
   css:
     component:
-      css/media-hotspots.css: {}
+      css/media-hotspots.css: {  }
+    theme:
+      css/media-hotspots.theme.css: {  }
 
 # A selected hotspot image in a media library widget.
 widget:
   css:
     component:
-      css/media-hotspots.css: {}
-      css/media-hotspots.widget.css: {}
+      css/media-hotspots.widget.css: {  }
+  dependencies:
+    - media_hotspots/media_hotspots.preview
 
 # Loaded in CKEditor 5 when media embedding is enabled.
 ckeditor:
   css:
     component:
-      css/media-hotspots.css: {}
-      css/media-hotspots.ckeditor.css: {}
+      css/media-hotspots.ckeditor.css: {  }
+  dependencies:
+    - media_hotspots/media_hotspots.preview
 
 # The visual hotspot editor widget.
 editor:
   css:
     component:
-      css/media-hotspots.css: {}
-      css/media-hotspots.editor.css: {}
+      css/media-hotspots.editor.css: {  }
   js:
-    js/media-hotspots.editor.js: {}
+    js/media-hotspots.editor.js: {  }
   dependencies:
     - core/drupal
     - core/drupalSettings
     - core/once
+    - media_hotspots/media_hotspots.preview

@@ -48,6 +48,18 @@ field.formatter.settings.media_hotspots:
     interactive:
       type: boolean
       label: 'Interactive pins'
+    zoom:
+      type: boolean
+      label: 'Zoom'
+    fullscreen:
+      type: boolean
+      label: 'Full screen'
+    responsive_image_style:
+      type: string
+      label: 'Responsive image style'
+    zoom_image_style:
+      type: string
+      label: 'Image style when zoomed'
 
 media.source.hotspot_image:
   type: media.source.field_aware

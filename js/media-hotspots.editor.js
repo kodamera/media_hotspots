@@ -1,4 +1,7 @@
 /**
+ * @param Drupal
+ * @param drupalSettings
+ * @param once
  * @file
  * Visual hotspot editor.
  *
@@ -55,6 +58,8 @@
 
       this.stage = document.createElement('div');
       this.stage.className = 'media-hotspots__stage';
+      // The attributes are what the shared CSS places the pins by.
+      this.stage.dataset.mediaHotspotsStage = '';
       this.image = document.createElement('img');
       this.image.alt = '';
       this.image.draggable = false;
@@ -81,14 +86,16 @@
       field.addEventListener('click', (event) => {
         const summary = event.target.closest('summary');
         const item = summary?.parentElement;
-        if (!item?.matches('.js-media-hotspot-item') || summary !== item.querySelector(':scope > summary')) {
+        if (
+          !item?.matches('.js-media-hotspot-item') ||
+          summary !== item.querySelector(':scope > summary')
+        ) {
           return;
         }
         event.preventDefault();
         if (item.open) {
           this.deselect();
-        }
-        else {
+        } else {
           this.select(item, true);
         }
       });
@@ -124,14 +131,15 @@
 
     /**
      * Sets a hotspot's heading in the list: its pin number and title.
+     * @param item
+     * @param number
      */
     static label(item, number) {
       const summary = item.querySelector(':scope > summary');
       if (!summary) {
         return;
       }
-      const title =
-        HotspotEditor.values(item).title || Drupal.t('New hotspot');
+      const title = HotspotEditor.values(item).title || Drupal.t('New hotspot');
       const badge = summary.querySelector('.media-hotspots-editor__number');
       if (
         summary.lastChild?.nodeValue === title &&
@@ -174,6 +182,7 @@
           pin = document.createElement('button');
           pin.type = 'button';
           pin.className = 'media-hotspots__pin';
+          pin.dataset.mediaHotspotsPin = '';
           this.bindPin(pin, item);
           item.mediaHotspotPin = pin;
         }
@@ -195,9 +204,7 @@
         .forEach((pin) => pins.includes(pin) || pin.remove());
       // Keep the tab order in list order. Only moves pins when the order
       // changed, since moving the focused pin would drop its focus.
-      const current = [
-        ...this.stage.querySelectorAll('.media-hotspots__pin'),
-      ];
+      const current = [...this.stage.querySelectorAll('.media-hotspots__pin')];
       if (pins.some((pin, i) => current[i] !== pin)) {
         const focused = document.activeElement;
         this.stage.append(...pins);
@@ -209,6 +216,8 @@
 
     /**
      * Makes a pin draggable, selectable and movable with the arrow keys.
+     * @param pin
+     * @param item
      */
     bindPin(pin, item) {
       let start = null;
@@ -243,8 +252,7 @@
         pin.classList.remove('is-dragging');
         if (moved) {
           this.render();
-        }
-        else {
+        } else {
           this.select(item);
         }
         // Safari does not focus buttons on click. Focus the pin so the
@@ -285,6 +293,9 @@
 
     /**
      * Opens a hotspot in the list, closes the others and scrolls to it.
+     * @param item
+     * @param focus
+     * @param scroll
      */
     select(item, focus = false, scroll = true) {
       this.items().forEach((other) => {
@@ -326,6 +337,7 @@
      *
      * Uses the empty hotspot at the end of the list when there is one,
      * otherwise asks the form for a new one and places it once it arrives.
+     * @param event
      */
     onStageClick(event) {
       const box = this.image.getBoundingClientRect();

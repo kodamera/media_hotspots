@@ -14,13 +14,17 @@ mode: default
 content:
   field_media_hotspot_image:
     type: media_hotspots
-    label: visually_hidden
+    label: hidden
     settings:
       image_style: ''
       image_link: ''
       image_loading:
         attribute: lazy
       interactive: true
+      zoom: true
+      fullscreen: true
+      responsive_image_style: ''
+      zoom_image_style: ''
     third_party_settings: {  }
     weight: 0
     region: content

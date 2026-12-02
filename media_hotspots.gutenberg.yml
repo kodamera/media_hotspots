@@ -1,0 +1,4 @@
+# Read by the Gutenberg module, when it is installed. Draws the pins in the
+# editor, where a hotspot image is previewed without its scripts.
+libraries-edit:
+  - media_hotspots/media_hotspots.preview
