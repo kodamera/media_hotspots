@@ -8,26 +8,31 @@ dependencies:
     - image.style.media_library
     - media.type.hotspot_image
   module:
-    - image
+    - media_hotspots
 id: media.hotspot_image.media_library
 targetEntityType: media
 bundle: hotspot_image
 mode: media_library
 content:
-  thumbnail:
-    type: image
+  field_media_hotspot_image:
+    type: media_hotspots
     label: hidden
     settings:
       image_style: media_library
       image_link: ''
       image_loading:
         attribute: lazy
+      interactive: false
+      zoom: false
+      fullscreen: false
+      responsive_image_style: ''
+      zoom_image_style: ''
     third_party_settings: {  }
     weight: 0
     region: content
 hidden:
   created: true
   field_hotspots: true
-  field_media_hotspot_image: true
   name: true
+  thumbnail: true
   uid: true

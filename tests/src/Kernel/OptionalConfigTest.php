@@ -41,7 +41,11 @@ class OptionalConfigTest extends KernelTestBase {
     $config = $this->container->get('config.factory');
     $this->assertFalse($config->get('block_content.type.hotspot_image')->isNew());
     $this->assertFalse($config->get('field.field.block_content.hotspot_image.field_hotspot_image')->isNew());
-    $this->assertFalse($config->get('core.entity_view_display.media.hotspot_image.media_library')->isNew());
+    $display = $config->get('core.entity_view_display.media.hotspot_image.media_library');
+    $this->assertFalse($display->isNew());
+    // The grid shows the pins, so a hotspot image is told from a plain image.
+    $this->assertSame('media_hotspots', $display->get('content.field_media_hotspot_image.type'));
+    $this->assertFalse($display->get('content.field_media_hotspot_image.settings.interactive'));
     // Paragraphs is not installed, so its type is not there.
     $this->assertTrue($config->get('paragraphs.paragraphs_type.hotspot_image')->isNew());
   }

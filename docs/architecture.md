@@ -13,12 +13,12 @@ obvious from the code.
 | Formatter `media_hotspot_list` | `src/Plugin/Field/FieldFormatter/MediaHotspotListFormatter.php` | Renders the pins as a plain list, as a text alternative. |
 | Widget `media_hotspot_default` | `src/Plugin/Field/FieldWidget/MediaHotspotDefaultWidget.php` | Plain form fields per pin. Works without JavaScript. |
 | Widget `media_hotspot_editor` | `src/Plugin/Field/FieldWidget/MediaHotspotEditorWidget.php` | The same fields with the image on top to click and drag on. |
-| Hooks | `src/Hook/MediaHotspotsHooks.php` | Help, the theme hook and its suggestions, the media library widget preview. There is no `.module` file. |
+| Hooks | `src/Hook/MediaHotspotsHooks.php` | Help, the theme hook and its suggestions, the media library widget preview, the media library grid display when Media Library is installed afterwards. There is no `.module` file. |
 | Template `media_hotspots` | `templates/media-hotspots.html.twig` | All front-end markup. |
 | Front-end scripts | `js/media-hotspots.js`, `js/media-hotspots.controls.js` | Placing panels, and zoom plus full screen. |
 | Editor script | `js/media-hotspots.editor.js` | The visual editor in the media form. |
 | Default config | `config/install` | The media type "Hotspot image" with its fields and displays. |
-| Optional config | `config/optional` | Block and paragraph types, and media library displays (a plain thumbnail in the grid). |
+| Optional config | `config/optional` | Block and paragraph types, and media library displays (the image with its pins drawn, not clickable, in the grid). |
 
 ## Data model
 

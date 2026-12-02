@@ -77,8 +77,8 @@ or an icon, see [docs/theming.md](docs/theming.md).
 The block and paragraph types are created when their modules are present,
 also if those are installed after this one.
 
-In CKEditor 5 and Gutenberg, the editor shows the image with its pins drawn
-but not clickable. On the page they work as usual.
+In CKEditor 5, Gutenberg and the media library, the image is shown with its
+pins drawn but not clickable. On the page they work as usual.
 
 ## Zoom and full screen
 

@@ -97,6 +97,47 @@ class MediaHotspotsHooks {
   }
 
   /**
+   * Implements hook_modules_installed().
+   *
+   * Media Library gives every media type a grid display with a plain
+   * thumbnail as it installs, before the display in this module's optional
+   * config gets its turn. Swap the thumbnail for the image with its pins, so
+   * the grid looks the same whichever module came first.
+   */
+  #[Hook('modules_installed')]
+  public function modulesInstalled(array $modules, bool $is_syncing): void {
+    if ($is_syncing || !in_array('media_library', $modules, TRUE)) {
+      return;
+    }
+    $displays = $this->entityTypeManager->getStorage('entity_view_display');
+
+    foreach ($this->entityTypeManager->getStorage('media_type')->loadMultiple() as $type) {
+      if (!$type->getSource() instanceof HotspotImage) {
+        continue;
+      }
+      /** @var \Drupal\Core\Entity\Display\EntityViewDisplayInterface|null $display */
+      $display = $displays->load('media.' . $type->id() . '.media_library');
+      // Only the display as Media Library made it: a thumbnail and no more.
+      if (!$display || array_keys($display->getComponents()) !== ['thumbnail']) {
+        continue;
+      }
+      $thumbnail = $display->getComponent('thumbnail');
+      $source_field = $type->getSource()->getSourceFieldDefinition($type)->getName();
+      $display->removeComponent('thumbnail')
+        ->setComponent($source_field, [
+          'type' => 'media_hotspots',
+          'label' => 'hidden',
+          'settings' => [
+            'image_style' => $thumbnail['settings']['image_style'] ?? 'media_library',
+            'interactive' => FALSE,
+          ],
+          'weight' => 0,
+        ])
+        ->save();
+    }
+  }
+
+  /**
    * Implements hook_field_widget_single_element_WIDGET_TYPE_form_alter().
    *
    * A thumbnail says little about a hotspot image. When one is selected in a
