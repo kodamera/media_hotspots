@@ -303,6 +303,7 @@ class HotspotImageRenderTest extends KernelTestBase {
     $image = $this->cssSelect('[data-media-hotspots-stage] img')[0];
     $this->assertStringContainsString('/styles/hs_big/', (string) $image['srcset']);
     $this->assertSame('100vw', (string) $image['sizes']);
+    $this->assertSame('lazy', (string) $image['loading']);
     $this->assertCount(1, $this->cssSelect('button[data-media-hotspots-pin]'));
 
     // Removing the responsive image style falls back to the plain image.

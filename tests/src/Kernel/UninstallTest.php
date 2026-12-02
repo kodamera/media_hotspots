@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\media_hotspots\Kernel;
 
+use Drupal\Core\Field\FieldPurger;
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -62,9 +63,14 @@ class UninstallTest extends KernelTestBase {
       ->getStorage('media_type')
       ->load('hotspot_image')
       ->delete();
-    // FieldPurger replaces this in 11.4, the module supports 11.3.
-    // @phpstan-ignore function.deprecated
-    field_purge_batch(50);
+    // FieldPurger replaces the function in 11.4, the module supports 11.3.
+    if (class_exists(FieldPurger::class)) {
+      $this->container->get(FieldPurger::class)->purgeBatch(50);
+    }
+    else {
+      // @phpstan-ignore function.deprecated
+      field_purge_batch(50);
+    }
     $this->assertSame([], $installer->validateUninstall(['media_hotspots']));
     $installer->uninstall(['media_hotspots']);
 

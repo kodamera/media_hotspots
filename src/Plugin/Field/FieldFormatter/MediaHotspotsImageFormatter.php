@@ -384,10 +384,12 @@ class MediaHotspotsImageFormatter extends ImageFormatter {
     foreach ($this->imageStyleStorage->loadMultiple($responsive->getImageStyleIds()) as $image_style) {
       $cache_tags = Cache::mergeTags($cache_tags, $image_style->getCacheTags());
     }
+    // Drupal 11.4 renamed the key, 11.3 only knows the old one.
+    $attributes_key = version_compare(\Drupal::VERSION, '11.4', '>=') ? '#attributes' : '#item_attributes';
     return [
       '#theme' => 'responsive_image_formatter',
       '#item' => $items[0],
-      '#item_attributes' => ['loading' => $this->getSetting('image_loading')['attribute']],
+      $attributes_key => ['loading' => $this->getSetting('image_loading')['attribute']],
       '#responsive_image_style_id' => $responsive->id(),
       '#url' => NULL,
       '#cache' => ['tags' => $cache_tags],
