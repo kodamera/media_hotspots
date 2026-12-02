@@ -1,6 +1,10 @@
 ddev
 hotspot
 hotspots
+karta
 kodamera
+scen
+scenen
+stora
 trackpad
 zoomable

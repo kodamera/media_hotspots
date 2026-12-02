@@ -7,9 +7,11 @@
  * look of the buttons lives in media-hotspots.controls.theme.css.
  */
 
-/* Only clip while zoomed, so nothing is cut off at normal size. */
+/* Only clip while zoomed, so nothing is cut off at normal size. Clip and not
+   hidden: a hidden box can still be scrolled, and browsers scroll it to show
+   a pin that gets focus, on top of the script moving the image. */
 [data-media-hotspots].is-zoomed > [data-media-hotspots-viewport] {
-  overflow: hidden;
+  overflow: clip;
 }
 
 [data-media-hotspots-zoomable] [data-media-hotspots-stage] {

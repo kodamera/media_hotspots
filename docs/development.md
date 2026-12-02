@@ -70,6 +70,10 @@ The last two lines are explained in the next section.
   synthetic events, which do not close a popover or move focus.
 - **`#value` of an `html_tag` element is filtered, not escaped.** Plain text
   goes in a child with `#plain_text`.
+- **Firefox and Safari behave differently from Chromium in two places.**
+  Firefox drags an image out of the page unless `dragstart` is cancelled,
+  and both scroll an `overflow: hidden` box to show a focused element inside
+  it. After changing zoom or dragging, check in all three.
 - **Full screen fails silently in an automated browser that is not in front.**
   Bring the page to the front before clicking the button.
 - **Clear the cache after changing a template, a library or CSS**:

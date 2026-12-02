@@ -256,6 +256,10 @@
     stage.addEventListener('pointerup', endPointer);
     stage.addEventListener('pointercancel', endPointer);
 
+    // Firefox starts dragging the image itself out of the page, which cancels
+    // the pointer. The CSS that stops this elsewhere does not exist there.
+    stage.addEventListener('dragstart', (event) => event.preventDefault());
+
     // The click that ends a drag must not also open a pin.
     stage.addEventListener(
       'click',
