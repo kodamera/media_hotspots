@@ -14,6 +14,7 @@ use Drupal\media\MediaInterface;
 use Drupal\media_hotspots\Plugin\Field\FieldType\MediaHotspotItem;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the hotspot field: what it accepts and how its values are output.
@@ -21,6 +22,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @group media_hotspots
  */
 #[Group('media_hotspots')]
+#[RunTestsInSeparateProcesses]
 class HotspotFieldTest extends KernelTestBase {
 
   /**

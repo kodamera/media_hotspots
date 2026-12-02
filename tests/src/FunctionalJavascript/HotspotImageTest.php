@@ -9,6 +9,7 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaInterface;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests a hotspot image in a browser: panels, zoom, keyboard and the editor.
@@ -16,6 +17,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @group media_hotspots
  */
 #[Group('media_hotspots')]
+#[RunTestsInSeparateProcesses]
 class HotspotImageTest extends WebDriverTestBase {
 
   /**

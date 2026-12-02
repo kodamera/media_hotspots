@@ -6,6 +6,7 @@ namespace Drupal\Tests\media_hotspots\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests that integrations appear whenever their modules are installed.
@@ -13,6 +14,7 @@ use PHPUnit\Framework\Attributes\Group;
  * @group media_hotspots
  */
 #[Group('media_hotspots')]
+#[RunTestsInSeparateProcesses]
 class OptionalConfigTest extends KernelTestBase {
 
   /**
