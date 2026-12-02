@@ -363,8 +363,13 @@ class HotspotImageRenderTest extends KernelTestBase {
     $this->container->get(MediaHotspotsHooks::class)->mediaLibraryWidgetFormAlter($element, new FormState(), []);
 
     $this->assertContains('media-hotspots-selection', $element['selection'][0]['#attributes']['class']);
-    $this->assertArrayHasKey('edit_link', $element['selection'][0]);
+    $this->assertArrayHasKey('edit_link', $element['selection'][0]['footer']);
     $this->render($element);
+    // The name of the image and a button to its hotspots, in a new tab.
+    $this->assertSame('Campus map', trim((string) $this->cssSelect('.media-hotspots-selection__label')[0]));
+    $link = $this->cssSelect('a.media-hotspots-selection__edit.button[target="_blank"]');
+    $this->assertCount(1, $link);
+    $this->assertSame('Edit hotspots (opens in a new tab)', trim(strip_tags($link[0]->asXML())));
     // Static preview: pins are drawn, but do not open panels.
     $this->assertCount(1, $this->cssSelect('span.media-hotspots__pin'));
     $this->assertCount(0, $this->cssSelect('.media-hotspots__panel'));

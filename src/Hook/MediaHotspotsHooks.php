@@ -167,22 +167,33 @@ class MediaHotspotsHooks {
         'label' => 'hidden',
         'settings' => ['image_style' => '', 'interactive' => FALSE],
       ]);
-      $element['selection'][$delta]['label'] = [
+      // The name of the image, and to its right the way to its hotspots.
+      $element['selection'][$delta]['footer'] = [
         '#type' => 'container',
-        '#attributes' => ['class' => ['media-hotspots-selection__label']],
+        '#attributes' => ['class' => ['media-hotspots-selection__footer']],
         '#weight' => 9,
-        'text' => ['#plain_text' => $media->label()],
+        'label' => [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['media-hotspots-selection__label']],
+          'text' => ['#plain_text' => $media->label()],
+        ],
       ];
       if ($media->access('update')) {
-        $element['selection'][$delta]['edit_link'] = [
+        $element['selection'][$delta]['footer']['edit_link'] = [
           '#type' => 'link',
-          '#title' => $this->t('Edit hotspots (opens in a new tab)'),
+          '#title' => [
+            '#type' => 'inline_template',
+            '#template' => '{{ label }}<span class="visually-hidden"> {{ hint }}</span>',
+            '#context' => [
+              'label' => $this->t('Edit hotspots'),
+              'hint' => $this->t('(opens in a new tab)'),
+            ],
+          ],
           '#url' => $media->toUrl('edit-form'),
           '#attributes' => [
             'target' => '_blank',
-            'class' => ['media-hotspots-selection__edit'],
+            'class' => ['media-hotspots-selection__edit', 'button', 'button--small'],
           ],
-          '#weight' => 10,
         ];
       }
     }

@@ -3,7 +3,8 @@
  * A selected hotspot image in a media library widget: full width, with pins.
  */
 
-.media-library-selection .media-hotspots-selection {
+/* One class more than the grid rule of the admin theme, which loads later. */
+.media-library-selection .media-library-item.media-hotspots-selection {
   width: 100%;
   max-width: 48rem;
 }
@@ -13,11 +14,32 @@
   border-radius: 2px;
 }
 
+.media-hotspots-selection__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+}
+
 .media-hotspots-selection__label {
-  margin-block: 0.5rem 0.25rem;
   font-weight: 600;
 }
 
-.media-hotspots-selection__edit {
-  display: inline-block;
+/* The button classes of the admin theme give the look. */
+.media-hotspots-selection .media-hotspots-selection__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+}
+
+/* An arrow out of a box: the link opens in a new tab. */
+.media-hotspots-selection__edit::after {
+  width: 0.75em;
+  height: 0.75em;
+  content: "";
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 2h5v5M14 2 7 9M12 10v4H2V4h4'/%3E%3C/svg%3E") center / contain no-repeat;
 }

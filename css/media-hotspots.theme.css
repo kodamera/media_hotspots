@@ -40,6 +40,19 @@
   line-height: 1;
 }
 
+/* Pins that are only drawn, as in a preview, follow the width of the image. */
+.media-hotspots--static .media-hotspots__stage {
+  container-type: inline-size;
+}
+
+.media-hotspots--static {
+  --media-hotspots-pin-size: clamp(1rem, 8cqi, 2rem);
+}
+
+.media-hotspots--static .media-hotspots__pin {
+  font-size: clamp(0.5625rem, 4.4cqi, 0.8125rem);
+}
+
 button.media-hotspots__pin {
   cursor: pointer;
 }
