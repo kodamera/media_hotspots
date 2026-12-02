@@ -33,6 +33,10 @@ class MediaHotspotEditorWidget extends MediaHotspotDefaultWidget {
   public function form(FieldItemListInterface $items, array &$form, FormStateInterface $form_state, $get_delta = NULL): array {
     $elements = parent::form($items, $form, $form_state, $get_delta);
 
+    // One frame around the image and the list, so they read as one field:
+    // a click in the image adds a row to the list below it.
+    $elements['#type'] = 'fieldset';
+    $elements['#title'] = $this->fieldDefinition->getLabel();
     $elements['#attributes']['class'][] = 'media-hotspots-editor';
     $elements['canvas'] = [
       '#type' => 'container',

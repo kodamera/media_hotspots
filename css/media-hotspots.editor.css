@@ -89,6 +89,17 @@
   line-height: 1;
 }
 
+/* The frame around image and list carries the field's name, so the list's
+   own heading would say it twice. Kept for screen readers. */
+.media-hotspots-editor .field-multiple-table > thead {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A compact list: each hotspot fills its row, Remove sits right next to it. */
 .media-hotspots-editor .field-multiple-table td:has(> .js-media-hotspot-item) {
   width: 100%;
