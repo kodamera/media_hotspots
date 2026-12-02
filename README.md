@@ -39,7 +39,8 @@ needed.
 1. Go to Content, Media, Add media, Hotspot image.
 2. Give it a name and upload an image. Fill in the alternative text.
 3. Click the image to add a hotspot. Drag it to move it, or select it and use
-   the arrow keys.
+   the arrow keys. To line hotspots up exactly, type the numbers under
+   "Exact position".
 4. Give each hotspot a title. It is required, since screen readers announce
    the pin by it. Text, link and link text are optional.
 5. Save.

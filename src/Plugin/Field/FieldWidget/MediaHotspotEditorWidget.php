@@ -78,6 +78,13 @@ class MediaHotspotEditorWidget extends MediaHotspotDefaultWidget {
     $element['title']['#attributes']['class'][] = 'js-media-hotspot-title';
     $element['position']['x']['#attributes']['class'][] = 'js-media-hotspot-x';
     $element['position']['y']['#attributes']['class'][] = 'js-media-hotspot-y';
+    // The image is where a hotspot is placed. The numbers stay for lining
+    // hotspots up exactly and as what the script reads and writes, tucked
+    // away below the fields an editor fills in.
+    $element['position']['#type'] = 'details';
+    $element['position']['#title'] = $this->t('Exact position');
+    $element['position']['#open'] = FALSE;
+    $element['position']['#weight'] = 100;
     return $element;
   }
 
